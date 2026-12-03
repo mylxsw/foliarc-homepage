@@ -50,34 +50,37 @@
   -webkit-font-smoothing: antialiased;
 }
 :root.dark .k {
-  --k-chrome: #27231f;
-  --k-surface: #201d1a;
-  --k-raised: #302a25;
-  --k-knob: #f0e4d9;
-  --k-label: #f1e6d9;
-  --k-label-2: #c0b3a6;
-  --k-icon: #b8a99a;
-  --k-sep: rgb(238 219 202 / 0.18);
-  --k-hair: rgb(238 219 202 / 0.15);
-  --k-border: rgb(238 219 202 / 0.23);
-  --k-fill: rgb(236 213 186 / 0.11);
-  --k-qfill: rgb(236 213 186 / 0.07);
-  --k-selected: rgb(236 213 186 / 0.15);
-  --k-hover: rgb(236 213 186 / 0.09);
-  --k-accent: #f29a72;
-  --k-accent-fill: #a64729;
-  --k-accent-tint: rgb(242 154 114 / 0.15);
-  --k-positive: #8ac99d;
-  --k-caution: #ffa884;
-  --k-critical: #ff9793;
-  --k-line: rgb(219 200 180 / 0.42);
-  --k-excerpt: #e1d3c5;
-  --k-glass: rgb(52 45 39 / 0.94);
-  --k-node-fill: #4b3d32;
-  --k-node-ink: #f1e6d9;
+  --k-chrome: #181a1f;
+  --k-surface: #121418;
+  --k-raised: #1f2229;
+  --k-knob: #e5e7eb;
+  --k-label: #f1f3f5;
+  --k-label-2: #9ca3af;
+  --k-icon: #8b93a1;
+  --k-sep: rgb(255 255 255 / 0.09);
+  --k-hair: rgb(255 255 255 / 0.07);
+  --k-border: rgb(255 255 255 / 0.13);
+  --k-fill: rgb(255 255 255 / 0.07);
+  --k-qfill: rgb(255 255 255 / 0.045);
+  --k-selected: rgb(255 255 255 / 0.11);
+  --k-hover: rgb(255 255 255 / 0.06);
+  --k-accent: #f07b4c;
+  --k-accent-fill: #d95f34;
+  --k-accent-tint: rgb(240 123 76 / 0.16);
+  --k-positive: #52c985;
+  --k-caution: #fbbf24;
+  --k-critical: #f87171;
+  --k-line: rgb(255 255 255 / 0.22);
+  --k-excerpt: #d1d5db;
+  --k-glass: rgb(28 31 38 / 0.92);
+  --k-node-fill: #252932;
+  --k-node-ink: #f3f4f6;
   --k-divider-shine: var(--k-sep);
-  --k-selection: rgb(66 145 237 / 0.32);
-  --k-underline: #83b4ed;
+  --k-selection: rgb(59 130 246 / 0.32);
+  --k-underline: #60a5fa;
+  --k-workspace-accent: var(--k-accent);
+  --k-source-stroke: var(--k-underline);
+  --k-source-flash: rgb(96 165 250 / 0.42);
   --k-card-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.22);
   --k-pop-shadow: 0 0 0 1px var(--k-border), 0 12px 32px rgb(0 0 0 / 0.42);
 }
@@ -1405,7 +1408,7 @@
 }
 @keyframes srcflash {
   40% {
-    box-shadow: 0 0 0 4px rgb(255 204 0 / 0.55);
+    box-shadow: 0 0 0 4px var(--k-source-flash, rgb(255 204 0 / 0.55));
   }
 }
 .hero-selbar {
@@ -1468,7 +1471,7 @@
   transition: background 0.3s;
 }
 .src-flash {
-  box-shadow: 0 0 0 3px rgb(255 204 0 / 0.5);
+  box-shadow: 0 0 0 3px var(--k-source-flash, rgb(255 204 0 / 0.5));
 }
 
 /* ---------- organize demo ---------- */
@@ -1533,11 +1536,30 @@
   border: 2px solid var(--k-raised);
 }
 
-/* Keep accent controls legible against the lighter dark-mode accent. */
-:root.dark :is(.k-card .go.on, .k-input .send, .k-check.on) {
+/* Dark ink preserves contrast on the coral controls. */
+:root.dark :is(.k-btn.primary, .k-card .go.on, .k-input .send, .k-check.on) {
   background: var(--k-accent-fill);
+  color: var(--color-paper);
+}
+
+:root.dark .k-win {
+  box-shadow: 0 0 0 1px var(--k-border), 0 30px 70px -18px rgb(0 0 0 / 0.56);
+}
+
+:root.dark :is(.k-node.topic.c-y, .k-node.topic.c-o, .k-verdict) {
+  background: var(--k-qfill);
+}
+
+:root.dark .k-hl.y {
+  background: rgb(251 191 36 / 0.19);
+}
+
+:root.dark :is(.tint-y, .tint-o) {
+  background: rgb(251 191 36 / 0.08);
 }
 
 :root.dark .k-node.topic.org-new {
+  background: var(--k-accent-tint);
+  box-shadow: inset 0 0 0 1px rgb(240 123 76 / 0.42);
   color: var(--k-accent);
 }

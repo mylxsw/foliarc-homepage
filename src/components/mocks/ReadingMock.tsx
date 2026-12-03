@@ -56,7 +56,7 @@ export function ReadingMock() {
                 <path d={link(118, 214, 150, 214)} />
                 <path d={link(118, 214, 150, 352)} />
                 <path d={link(254, 80, 276, 80)} />
-                <path d={link(254, 214, 276, 214)} style={{ stroke: '#E3B400', strokeWidth: 1.8 }} />
+                <path d={link(254, 214, 276, 214)} style={{ stroke: 'var(--k-source-stroke, #E3B400)', strokeWidth: 1.8 }} />
                 <path d={link(254, 352, 276, 352)} />
               </svg>
               <div className="k-node root" style={{ left: 16, top: 193, width: 102 }}>

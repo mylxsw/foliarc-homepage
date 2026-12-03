@@ -32,22 +32,27 @@
 }
 
 :root.dark {
-  --color-brand: #ef9169;
-  --color-brand-ink: #f4a27c;
-  --color-brand-fill: #a64729;
-  --color-brand-fill-hover: #b14e2d;
-  --color-brand-tint: rgb(244 147 106 / 0.16);
-  --color-paper: #1b1917;
-  --color-paper-2: #24211e;
-  --color-card: #2a2521;
-  --color-ink: #f0e7da;
-  --color-ink-2: #c7baad;
-  --color-ink-3: #aa9d91;
-  --color-excerpt: #ded1c2;
-  --color-line: rgb(238 219 202 / 0.19);
-  --color-hairline: rgb(238 219 202 / 0.12);
-  --color-positive: #8ac99d;
-  --color-critical: #ff9793;
+  --color-brand: #f07b4c;
+  --color-brand-ink: #f5936b;
+  --color-brand-fill: #d95f34;
+  --color-brand-fill-hover: #e66b3f;
+  --color-brand-tint: rgb(240 123 76 / 0.14);
+  --color-paper: #0d0e11;
+  --color-paper-2: #14161a;
+  --color-card: #191c22;
+  --color-ink: #f3f4f6;
+  --color-ink-2: #a1a7b3;
+  --color-ink-3: #717887;
+  --color-excerpt: #d4d8e1;
+  --color-line: rgb(255 255 255 / 0.11);
+  --color-hairline: rgb(255 255 255 / 0.07);
+  --color-positive: #52c985;
+  --color-critical: #f87171;
+  --button-ink: var(--color-paper);
+  --button-shadow: rgb(0 0 0 / 0.42);
+  --waitlist-shadow: rgb(0 0 0 / 0.45);
+  --waitlist-success-line: rgb(82 201 133 / 0.29);
+  --price-accent: var(--color-brand-ink);
 }
 
 :root:lang(zh-Hant) {
@@ -110,11 +115,11 @@
     border-radius: 999px;
     font-weight: 600;
     white-space: nowrap;
-    color: #fff;
+    color: var(--button-ink, #fff);
     background: var(--color-brand-fill);
     box-shadow:
       0 1px 0 rgb(255 255 255 / 0.2) inset,
-      0 6px 16px -6px rgb(184 70 31 / 0.55);
+      0 6px 16px -6px var(--button-shadow, rgb(184 70 31 / 0.55));
     transition:
       background 0.2s,
       transform 0.2s var(--ease-out-soft);
@@ -153,24 +158,24 @@
   .wl-form {
     box-shadow:
       0 0 0 1px var(--color-line),
-      0 8px 24px -12px rgb(60 40 20 / 0.25);
+      0 8px 24px -12px var(--waitlist-shadow, rgb(60 40 20 / 0.25));
     transition: box-shadow 0.2s;
   }
   .wl-form:focus-within {
     box-shadow:
       0 0 0 2px var(--color-brand),
-      0 8px 24px -12px rgb(60 40 20 / 0.25);
+      0 8px 24px -12px var(--waitlist-shadow, rgb(60 40 20 / 0.25));
   }
   .wl-form.is-error {
     box-shadow:
       0 0 0 2px var(--color-critical),
-      0 8px 24px -12px rgb(60 40 20 / 0.25);
+      0 8px 24px -12px var(--waitlist-shadow, rgb(60 40 20 / 0.25));
     animation: shake 0.35s;
   }
   .wl-ok {
     box-shadow:
-      0 0 0 1px rgb(36 138 61 / 0.25),
-      0 8px 24px -12px rgb(60 40 20 / 0.25);
+      0 0 0 1px var(--waitlist-success-line, rgb(36 138 61 / 0.25)),
+      0 8px 24px -12px var(--waitlist-shadow, rgb(60 40 20 / 0.25));
     animation: okin 0.45s var(--ease-out-soft);
   }
 
@@ -300,32 +305,29 @@
     background: #1e1e1f;
   }
   .dark .price-compare {
-    background: #27231f;
+    background: var(--color-paper-2);
     box-shadow: inset 0 0 0 1px var(--color-line);
   }
-  .dark .stage-warm,
-  .dark .scene-peach {
-    background: linear-gradient(160deg, #3b2d25, #292320);
-  }
-  .dark .scene-sage {
-    background: linear-gradient(160deg, #2d372d, #252a23);
-  }
-  .dark .stage-sky,
-  .dark .scene-sky {
-    background: linear-gradient(160deg, #2d3441, #25262c);
-  }
-  .dark .stage-peach {
-    background: linear-gradient(160deg, #422e29, #2a2320);
-  }
-  .dark .stage-plum {
-    background: linear-gradient(160deg, #382c3a, #29242b);
+  .dark :is(.stage-warm, .stage-peach, .stage-sky, .stage-plum, .scene-peach, .scene-sage, .scene-sky) {
+    background: linear-gradient(160deg, #171a20, #121419);
   }
 }
 
 .dark .hero-quote {
-  background-image: linear-gradient(transparent 60%, rgb(229 143 82 / 0.32) 60%, rgb(229 143 82 / 0.32) 93%, transparent 93%);
+  background-image: linear-gradient(transparent 78%, rgb(240 123 76 / 0.36) 78% 94%, transparent 94%);
 }
 
 .dark .hero-stage::before {
-  background: radial-gradient(60% 55% at 50% 40%, rgb(194 103 58 / 0.2), transparent 70%);
+  background: radial-gradient(60% 50% at 50% 35%, rgb(120 145 200 / 0.08), transparent 70%);
+}
+
+.dark .pricing-card {
+  box-shadow: 0 0 0 1px rgb(240 123 76 / 0.34), 0 24px 60px -30px rgb(0 0 0 / 0.65);
+}
+.dark .closing-icon {
+  filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.45));
+}
+
+.dark .wl-form input::placeholder {
+  color: var(--color-ink-2);
 }

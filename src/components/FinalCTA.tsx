@@ -7,7 +7,7 @@ export function FinalCTA() {
   return (
     <section className="pt-[168px] pb-[140px] text-center max-sm:pt-28 max-sm:pb-24">
       <Reveal className="wrap flex flex-col items-center">
-        <img src="/foliarc-icon.png" alt="" className="size-24 drop-shadow-[0_18px_30px_rgba(150,70,30,.25)]" width={96} height={96} />
+        <img src="/foliarc-icon.png" alt="" className="closing-icon size-24 drop-shadow-[0_18px_30px_rgba(150,70,30,.25)]" width={96} height={96} />
         <h2 className="h2 mt-8">
           {language === 'en' ? (
             <>Read a page today.<br /><span className="font-serif">Find it on your mind map tomorrow.</span></>

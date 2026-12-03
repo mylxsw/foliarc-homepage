@@ -16,7 +16,7 @@ export function WorkspaceMock({ step }: { step: number }) {
     <Window>
       <SetSidebar
         title={t('认知科学入门')}
-        color="#C9653C"
+        color="var(--k-workspace-accent, #C9653C)"
         docs={[
           { label: t('注意力与深度工作'), on: true, trail: <span className="cnt">38%</span> },
           { label: t('深度阅读'), trail: <span className="cnt">12%</span> },
@@ -123,7 +123,7 @@ function HeroMap({ step }: { step: number }) {
         <path
           d={link(260, 300, leafX, 306)}
           className="hero-newlink"
-          style={{ strokeDashoffset: added ? 0 : 120, stroke: '#E3B400', strokeWidth: 1.8 }}
+          style={{ strokeDashoffset: added ? 0 : 120, stroke: 'var(--k-source-stroke, #E3B400)', strokeWidth: 1.8 }}
         />
         <path d={link(260, 300, leafX, 420)} />
         {leaves3.map((y) => (

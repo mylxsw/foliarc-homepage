@@ -25,7 +25,7 @@ export function Pricing() {
           <h2 className="h2">{t('不搞订阅，一次买断全平台')}</h2>
         </Reveal>
         <div className="mt-[52px] grid grid-cols-[1.05fr_1fr] gap-5 max-lg:grid-cols-1 max-sm:mt-9">
-          <Reveal className="rounded-[26px] bg-card p-10 shadow-[0_0_0_1.5px_rgba(212,87,44,.35),0_24px_60px_-30px_rgba(120,60,20,.35)] max-sm:p-6">
+          <Reveal className="pricing-card rounded-[26px] bg-card p-10 shadow-[0_0_0_1.5px_rgba(212,87,44,.35),0_24px_60px_-30px_rgba(120,60,20,.35)] max-sm:p-6">
             <div className="flex items-baseline gap-3.5">
               <span className="text-[64px] leading-none font-extrabold tracking-[-0.03em] max-sm:text-[54px]">
                 <sup className="mr-0.5 align-[0.9em] text-[28px] font-bold">$</sup>9.99
@@ -48,7 +48,7 @@ export function Pricing() {
               <thead>
                 <tr className="text-[13px] text-white/55">
                   <th className="pb-4 font-semibold">{t('常见订阅制')}</th>
-                  <th className="pb-4 pl-4 font-semibold text-[#F0703F]">Foliarc</th>
+                  <th className="pb-4 pl-4 font-semibold text-[color:var(--price-accent,#F0703F)]">Foliarc</th>
                 </tr>
               </thead>
               <tbody>
@@ -57,7 +57,7 @@ export function Pricing() {
                     <td className="py-[22px] pr-4 text-white/60 max-sm:pr-2">{t(a)}</td>
                     <td className="py-[22px] pl-4 font-semibold max-sm:pl-2">
                       <span className="flex items-start gap-2 max-sm:gap-1.5">
-                        <Check className="mt-1 size-4 flex-none text-[#F0703F]" strokeWidth={2.6} />
+                        <Check className="mt-1 size-4 flex-none text-[color:var(--price-accent,#F0703F)]" strokeWidth={2.6} />
                         {t(b)}
                       </span>
                     </td>
