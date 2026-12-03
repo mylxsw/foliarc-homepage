@@ -1,3 +1,4 @@
+import { usePreferences } from '../../lib/preferences'
 import type { ReactNode } from 'react'
 import {
   ChevronLeft,
@@ -83,32 +84,33 @@ export function SelectionToolbar({
   style?: React.CSSProperties
   children?: ReactNode
 }) {
+  const { t } = usePreferences()
   return (
     <span className={`k-selbar ${className}`} style={style}>
-      <span className="b" title="颜色">
+      <span className="b" title={t('颜色')}>
         <span className="sw" style={{ background: color }} />
       </span>
-      <span className="b" title="高亮">
+      <span className="b" title={t('高亮')}>
         <I icon={Highlighter} s={16} />
       </span>
-      <span className="b" title="下划线">
+      <span className="b" title={t('下划线')}>
         <I icon={PencilLine} s={16} />
       </span>
       <span className="d" />
-      <span className="b" title="拷贝">
+      <span className="b" title={t('拷贝')}>
         <I icon={Copy} s={16} />
       </span>
-      <span className="b" title="批注">
+      <span className="b" title={t('批注')}>
         <I icon={MessageSquareQuote} s={16} />
       </span>
-      <span className={`b ${hot === 'map' ? 'hot' : ''}`} title="加入脑图">
+      <span className={`b ${hot === 'map' ? 'hot' : ''}`} title={t('加入脑图')}>
         <I icon={GraphStar} s={16} />
       </span>
-      <span className="b" title="翻译">
+      <span className="b" title={t('翻译')}>
         <I icon={Languages} s={16} />
       </span>
       <span className="d" />
-      <span className={`b ${hot === 'ai' ? 'hot' : ''}`} title="问助手">
+      <span className={`b ${hot === 'ai' ? 'hot' : ''}`} title={t('问助手')}>
         <AssistantMark size={17} id={`sel-${hot ?? 'n'}`} />
       </span>
       {children}
@@ -118,12 +120,13 @@ export function SelectionToolbar({
 
 /** Map pane top bar: 脑图 | 大纲 … crosshair, ellipsis. */
 export function MapTopBar({ title }: { title?: ReactNode }) {
+  const { t } = usePreferences()
   return (
     <div className="k-ptool" style={{ paddingLeft: 16 }}>
       {title}
       <span className="k-seg">
-        <span className="on">脑图</span>
-        <span>大纲</span>
+        <span className="on">{t('脑图')}</span>
+        <span>{t('大纲')}</span>
       </span>
       <span className="k-ib ml-auto">
         <I icon={Crosshair} s={15} />

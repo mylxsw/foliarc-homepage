@@ -1,10 +1,12 @@
+import type { Message } from '../../lib/messages'
+import { usePreferences } from '../../lib/preferences'
 import { ArrowUpRight, ChevronDown, Ellipsis, FileText, Network, PanelLeft, Scissors, Send, Sparkles, X } from 'lucide-react'
 import { I, Lights, link, TabBar, Window } from './kit'
 import { MapFoot, MapTopBar, ZoomControl } from './ReaderBits'
 
 export type OrgState = 'before' | 'after'
 
-type Card = { id: string; text: string; tint: string; dot: string; title?: string }
+type Card = { id: string; text: Message; tint: string; dot: string; title?: string }
 
 const C: Record<string, Card> = {
   hybrid: { id: 'hybrid', text: '混合检索优于单一向量', tint: 'tint-b', dot: 'var(--a-blue)' },
@@ -39,7 +41,7 @@ const BEFORE: Record<string, [number, number]> = {
   summary: [860, 360],
 }
 
-const AFTER_GROUPS: { topic: string; isNew?: boolean; tint: string; cards: string[] }[] = [
+const AFTER_GROUPS: { topic: Message; isNew?: boolean; tint: string; cards: string[] }[] = [
   { topic: '检索增强', tint: 'c-b', cards: ['hybrid', 'recall'] },
   { topic: '上下文工程', tint: 'c-o', cards: ['scarce', 'tools', 'summary'] },
   { topic: '评测方法', isNew: true, tint: 'c-g', cards: ['tail', 'logs', 'judge'] },
@@ -48,7 +50,7 @@ const AFTER_GROUPS: { topic: string; isNew?: boolean; tint: string; cards: strin
 
 function layoutAfter() {
   const pos: Record<string, [number, number]> = {}
-  const topics: { label: string; y: number; isNew?: boolean; tint: string }[] = []
+  const topics: { label: Message; y: number; isNew?: boolean; tint: string }[] = []
   let y = 14
   for (const g of AFTER_GROUPS) {
     const start = y
@@ -66,6 +68,7 @@ function layoutAfter() {
 const AFTER = layoutAfter()
 
 export function OrganizeMock({ state }: { state: OrgState }) {
+  const { t } = usePreferences()
   const after = state === 'after'
   return (
     <Window openBottom>
@@ -80,7 +83,7 @@ export function OrganizeMock({ state }: { state: OrgState }) {
               </span>
             </div>
           }
-          tabs={[{ label: '文档与脑图', icon: FileText, on: true }]}
+          tabs={[{ label: t('文档与脑图'), icon: FileText, on: true }]}
         />
         <div className="k-content" style={{ borderTopLeftRadius: 0 }}>
           <div className="k-pane flex-1">
@@ -92,10 +95,10 @@ export function OrganizeMock({ state }: { state: OrgState }) {
               {!after && (
                 <span className="org-pill">
                   <I icon={Network} s={13} />
-                  整理自由卡片 7
+                  {t('整理自由卡片 7')}
                 </span>
               )}
-              <MapFoot target={after ? '整理后预览' : '摘录为自由卡片'} />
+              <MapFoot target={after ? t('整理后预览') : t('摘录为自由卡片')} />
               <ZoomControl pct={70} />
             </div>
           </div>
@@ -109,9 +112,10 @@ export function OrganizeMock({ state }: { state: OrgState }) {
 }
 
 function MapCanvas({ after }: { after: boolean }) {
+  const { t } = usePreferences()
   const pos = after ? AFTER.pos : BEFORE
   const rootY = after ? 384 : 330
-  const beforeTopics: { label: string; y: number; tint: string; isNew?: boolean }[] = [
+  const beforeTopics: { label: Message; y: number; tint: string; isNew?: boolean }[] = [
     { label: '检索增强', y: 155, tint: 'c-b' },
     { label: '上下文工程', y: 515, tint: 'c-o' },
   ]
@@ -138,23 +142,23 @@ function MapCanvas({ after }: { after: boolean }) {
           <path key={id} d={link(TOPIC_R, topicY[p], pos[id][0], pos[id][1] + CARD_H / 2)} className="org-fade" />
         ))}
       </svg>
-      <div className="k-node root org-move" style={{ left: 30, top: rootY - 21, width: 120 }}>
-        AI 工程实践
+      <div className="k-node root org-move" style={{ left: 30, top: rootY - 21, width: 120, fontSize: 13 }}>
+        {t('AI 工程实践')}
       </div>
-      {topics.map((t) => (
+      {topics.map((topic) => (
         <div
-          key={t.label}
-          className={`k-node topic ${t.tint} org-move ${t.isNew ? 'org-new' : ''}`}
-          style={{ left: TOPIC_X, top: t.y - 16, width: TOPIC_R - TOPIC_X }}
+          key={topic.label}
+          className={`k-node topic ${topic.tint} org-move ${topic.isNew ? 'org-new' : ''}`}
+          style={{ left: TOPIC_X, top: topic.y - 16, width: TOPIC_R - TOPIC_X, paddingInline: 4 }}
         >
-          {t.isNew && <I icon={Sparkles} s={11} style={{ color: 'var(--k-accent)', marginRight: 5 }} />}
-          {t.label}
+          {topic.isNew && <I icon={Sparkles} s={11} style={{ color: 'var(--k-accent)', marginRight: 5 }} />}
+          {t(topic.label)}
         </div>
       ))}
       {Object.values(C).map((c) => {
         const [x, y] = pos[c.id]
         const moved = after && !['hybrid', 'recall', 'scarce', 'tools'].includes(c.id)
-        const text = after && c.id === 'prefs' ? c.text.slice(1) : c.text
+        const text = after && c.id === 'prefs' ? t('用户偏好应单独存储') : t(c.text)
         return (
           <div key={c.id} className="k-card org-move" style={{ left: x, top: y, width: CARD_W, height: CARD_H, padding: '10px 12px' }}>
             <div className={`cx ${c.tint}`} style={{ padding: '5px 8px', marginRight: 26 }}>
@@ -172,37 +176,38 @@ function MapCanvas({ after }: { after: boolean }) {
 }
 
 function ReviewPanel() {
+  const { t } = usePreferences()
   const rows: { label: string; depth: number; kind: 'new' | 'topic' | 'card'; det?: string; on?: boolean; latest?: boolean }[] = [
-    { label: '评测方法', depth: 0, kind: 'new', det: '新分类', on: true },
-    { label: '离线评测要覆盖长尾问题', depth: 1, kind: 'card' },
-    { label: '用真实日志构造评测集', depth: 1, kind: 'card' },
-    { label: 'LLM 评审要校准偏差', depth: 1, kind: 'card' },
-    { label: '长期记忆', depth: 0, kind: 'new', det: '新分类' },
-    { label: '记忆需要遗忘机制', depth: 1, kind: 'card' },
-    { label: '按重要性压缩历史对话', depth: 1, kind: 'card' },
-    { label: '用户偏好应单独存储', depth: 1, kind: 'card', latest: true },
-    { label: '上下文工程', depth: 0, kind: 'topic' },
-    { label: '会话摘要比原文更省上下文', depth: 1, kind: 'card', det: '从自由卡片移入' },
+    { label: t('评测方法'), depth: 0, kind: 'new', det: t('新分类'), on: true },
+    { label: t('离线评测要覆盖长尾问题'), depth: 1, kind: 'card' },
+    { label: t('用真实日志构造评测集'), depth: 1, kind: 'card' },
+    { label: t('LLM 评审要校准偏差'), depth: 1, kind: 'card' },
+    { label: t('长期记忆'), depth: 0, kind: 'new', det: t('新分类') },
+    { label: t('记忆需要遗忘机制'), depth: 1, kind: 'card' },
+    { label: t('按重要性压缩历史对话'), depth: 1, kind: 'card' },
+    { label: t('用户偏好应单独存储'), depth: 1, kind: 'card', latest: true },
+    { label: t('上下文工程'), depth: 0, kind: 'topic' },
+    { label: t('会话摘要比原文更省上下文'), depth: 1, kind: 'card', det: t('从自由卡片移入') },
   ]
   return (
     <aside className="k-review h-full">
       <div className="flex items-center gap-2 px-3 pt-3 pb-2">
         <span className="k-seg" style={{ maxWidth: 184 }}>
-          <span className="on">整理后</span>
-          <span>原图</span>
+          <span className="on">{t('整理后')}</span>
+          <span>{t('原图')}</span>
         </span>
-        <span className="k-ib ml-auto" style={{ width: 24, height: 24 }} title="放弃">
+        <span className="k-ib ml-auto" style={{ width: 24, height: 24 }} title={t('放弃')}>
           <I icon={X} s={13} />
         </span>
       </div>
       <div className="flex flex-wrap gap-1.5 px-3 pb-2.5">
-        <span className="k-stat">2 个新分类</span>
-        <span className="k-stat">7 张归位</span>
-        <span className="k-stat">修正 1 处标点</span>
+        <span className="k-stat">{t('2 个新分类')}</span>
+        <span className="k-stat">{t('7 张归位')}</span>
+        <span className="k-stat">{t('修正 1 处标点')}</span>
       </div>
       <div style={{ height: 0.5, background: 'var(--k-sep)' }} />
       <div className="min-h-0 flex-1 overflow-hidden px-1.5">
-        <div className="k-glabel">新结构</div>
+        <div className="k-glabel">{t('新结构')}</div>
         {rows.map((r) => (
           <div
             key={r.label}
@@ -221,25 +226,25 @@ function ReviewPanel() {
             )}
           </div>
         ))}
-        <div className="mx-1.5 mt-2.5 rounded-[12px] p-2.5" style={{ background: 'rgb(120 120 128 / .042)', boxShadow: 'inset 0 0 0 .5px var(--k-sep)' }}>
+        <div className="mx-1.5 mt-2.5 rounded-[12px] p-2.5" style={{ background: 'var(--k-qfill)', boxShadow: 'inset 0 0 0 .5px var(--k-sep)' }}>
           <div className="flex items-center text-[11px] font-semibold" style={{ color: 'var(--k-label-2)' }}>
-            清理 · 应用前请看一眼
+            {t('清理 · 应用前请看一眼')}
             <span className="ml-auto font-medium" style={{ color: 'var(--k-accent)' }}>
-              全部保留原样
+              {t('全部保留原样')}
             </span>
           </div>
           <div className="mt-2 flex items-center gap-2 text-[12px]">
             <I icon={Scissors} s={12} style={{ color: 'var(--k-icon)' }} />
-            去掉开头的「。」
+            {t('去掉开头的「。」')}
             <span className="ml-auto text-[11px] font-medium" style={{ color: 'var(--k-accent)' }}>
-              保留原文
+              {t('保留原文')}
             </span>
           </div>
         </div>
       </div>
       <div className="px-3 pt-2.5">
-        <div className="flex h-[34px] items-center rounded-[8px] pr-1 pl-2.5 text-[12px]" style={{ boxShadow: 'inset 0 0 0 .5px var(--k-border)', color: 'rgb(60 60 67 / .45)' }}>
-          说说哪里要改，或选一条建议
+        <div className="flex h-[34px] items-center rounded-[8px] pr-1 pl-2.5 text-[12px]" style={{ boxShadow: 'inset 0 0 0 .5px var(--k-border)', color: 'var(--k-icon)' }}>
+          {t('说说哪里要改，或选一条建议')}
           <span className="ml-auto flex items-center gap-1" style={{ color: 'var(--k-accent)' }}>
             <I icon={ChevronDown} s={12} />
             <span className="k-ib" style={{ width: 24, height: 24, color: 'var(--k-accent)' }}>
@@ -249,8 +254,8 @@ function ReviewPanel() {
         </div>
       </div>
       <div className="flex gap-2 p-3">
-        <span className="k-btn flex-1">放弃</span>
-        <span className="k-btn primary flex-1">应用</span>
+        <span className="k-btn flex-1">{t('放弃')}</span>
+        <span className="k-btn primary flex-1">{t('应用')}</span>
       </div>
     </aside>
   )

@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { Check, LoaderCircle, Mail } from 'lucide-react'
-import { useWaitlist } from '../lib/waitlist'
+import { usePreferences } from '../lib/preferences'
+import { useWaitlist, type WaitlistError } from '../lib/waitlist'
 
 interface Props {
   id?: string
@@ -8,11 +9,12 @@ interface Props {
   className?: string
 }
 
-export function WaitlistForm({ id, cta = '加入早鸟队列', className = '' }: Props) {
+export function WaitlistForm({ id, cta, className = '' }: Props) {
+  const { t, language } = usePreferences()
   const { status, email, submit } = useWaitlist()
   const [value, setValue] = useState('')
   const [honeypot, setHoneypot] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState<WaitlistError | null>(null)
   const [shake, setShake] = useState(0)
   const errorId = useId()
 
@@ -24,10 +26,10 @@ export function WaitlistForm({ id, cta = '加入早鸟队列', className = '' }:
     if (busy) return
     const result = await submit(value, honeypot)
     if (!result.ok) {
-      setError(result.error ?? '请输入有效的邮箱地址')
+      setError(result.error)
       setShake((n) => n + 1)
     } else {
-      setError('')
+      setError(null)
     }
   }
 
@@ -35,17 +37,14 @@ export function WaitlistForm({ id, cta = '加入早鸟队列', className = '' }:
     return (
       <div id={id} className={`relative w-full max-w-[480px] ${className}`}>
         <div role="status" className="wl-ok flex items-center gap-3.5 rounded-[18px] bg-card px-[18px] py-3.5 text-left">
-          <span className="grid size-9 flex-none place-items-center rounded-full bg-positive text-white">
+          <span className="grid size-9 flex-none place-items-center rounded-full bg-positive/15 text-positive">
             <Check className="size-5" strokeWidth={2.6} />
           </span>
           <div className="min-w-0">
-            <b className="block text-base">{status === 'already_joined' ? '你已在早鸟队列中' : '已加入早鸟队列'}</b>
+            <b className="block text-base">{t(status === 'already_joined' ? '你已在早鸟队列中' : '已加入早鸟队列')}</b>
             <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-2">
-              {status === 'already_joined' ? (
-                <>已为 <em className="break-all font-semibold not-italic text-ink">{email}</em> 锁定 $9.99 早鸟价，上线时邮件通知你。</>
-              ) : (
-                <>已为 <em className="break-all font-semibold not-italic text-ink">{email}</em> 锁定 $9.99 全平台买断价，上线时邮件通知你。</>
-              )}
+              {t('已锁定 $9.99 全平台买断价。上线时我们会发邮件到')}{' '}
+              <em className="break-all font-semibold not-italic text-ink">{email}</em>{language === 'en' ? '.' : '。'}
             </span>
           </div>
         </div>
@@ -67,16 +66,16 @@ export function WaitlistForm({ id, cta = '加入早鸟队列', className = '' }:
           name="email"
           inputMode="email"
           autoComplete="email"
-          placeholder="你的邮箱地址"
-          aria-label="邮箱地址"
+          placeholder={t('你的邮箱地址')}
+          aria-label={t('邮箱地址')}
           aria-invalid={!!error}
           aria-describedby={error ? errorId : undefined}
           value={value}
           onChange={(e) => {
             setValue(e.target.value)
-            if (error) setError('')
+            if (error) setError(null)
           }}
-          className="h-full min-w-0 flex-1 bg-transparent px-1 text-base outline-none placeholder:text-[#8E8E93]"
+          className="h-full min-w-0 flex-1 bg-transparent px-1 text-base outline-none placeholder:text-ink-3"
         />
         {/* Honeypot: hidden from people and assistive tech, bots fill it. */}
         <input
@@ -90,12 +89,12 @@ export function WaitlistForm({ id, cta = '加入早鸟队列', className = '' }:
           className="absolute -left-[9999px] h-px w-px opacity-0"
         />
         <button type="submit" disabled={busy} className="btn-primary h-11 px-5 text-[15px] max-[420px]:px-4">
-          {busy ? <LoaderCircle className="size-4 animate-spin" aria-label="提交中" /> : cta}
+          {busy ? <LoaderCircle className="size-4 animate-spin" aria-label={t('提交中')} /> : (cta ?? t('加入早鸟队列'))}
         </button>
       </form>
       {error && (
         <p id={errorId} role="alert" className="mt-2 pl-5 text-left text-[13.5px] text-critical">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

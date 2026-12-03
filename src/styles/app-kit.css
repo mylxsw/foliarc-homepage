@@ -1,11 +1,13 @@
 /*
  * Foliarc app UI kit — rebuilt from apps/marginmind + packages/mm_design (HEAD 537a3576).
- * Every value cites its token: MMColors.light, MMRadius, MMType, controls.dart.
+ * Light values follow MMColors.light, MMRadius, MMType, and controls.dart.
  * Mocks are drawn at 1:1 design size and scaled by <ScaledMock>.
  */
 .k {
   --k-chrome: #f3f1ed; /* sidebar / workspaceChrome / right panel */
   --k-surface: #ffffff; /* canvas, card, page */
+  --k-raised: #ffffff; /* cards and controls above the reading surface */
+  --k-knob: #ffffff;
   --k-label: #1d1d1f;
   --k-label-2: #636366; /* secondaryLabel */
   --k-icon: #6e6e73;
@@ -26,6 +28,11 @@
   --k-excerpt: #3a3a3c;
   --k-glass: rgb(255 255 255 / 0.78);
   --k-card-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 14px rgb(0 0 0 / 0.05);
+  --k-node-fill: #1d1d1f;
+  --k-node-ink: #fff;
+  --k-divider-shine: rgb(255 255 255 / 0.9);
+  --k-selection: rgb(0 122 255 / 0.2);
+  --k-underline: rgb(0 122 255 / 0.9);
   --k-pop-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 12px 32px rgb(0 0 0 / 0.13);
   --a-yellow: #ffcc00;
   --a-green: #34c759;
@@ -41,6 +48,38 @@
   color: var(--k-label);
   text-align: left;
   -webkit-font-smoothing: antialiased;
+}
+:root.dark .k {
+  --k-chrome: #27231f;
+  --k-surface: #201d1a;
+  --k-raised: #302a25;
+  --k-knob: #f0e4d9;
+  --k-label: #f1e6d9;
+  --k-label-2: #c0b3a6;
+  --k-icon: #b8a99a;
+  --k-sep: rgb(238 219 202 / 0.18);
+  --k-hair: rgb(238 219 202 / 0.15);
+  --k-border: rgb(238 219 202 / 0.23);
+  --k-fill: rgb(236 213 186 / 0.11);
+  --k-qfill: rgb(236 213 186 / 0.07);
+  --k-selected: rgb(236 213 186 / 0.15);
+  --k-hover: rgb(236 213 186 / 0.09);
+  --k-accent: #f29a72;
+  --k-accent-fill: #a64729;
+  --k-accent-tint: rgb(242 154 114 / 0.15);
+  --k-positive: #8ac99d;
+  --k-caution: #ffa884;
+  --k-critical: #ff9793;
+  --k-line: rgb(219 200 180 / 0.42);
+  --k-excerpt: #e1d3c5;
+  --k-glass: rgb(52 45 39 / 0.94);
+  --k-node-fill: #4b3d32;
+  --k-node-ink: #f1e6d9;
+  --k-divider-shine: var(--k-sep);
+  --k-selection: rgb(66 145 237 / 0.32);
+  --k-underline: #83b4ed;
+  --k-card-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.22);
+  --k-pop-shadow: 0 0 0 1px var(--k-border), 0 12px 32px rgb(0 0 0 / 0.42);
 }
 .k * {
   box-sizing: border-box;
@@ -358,7 +397,7 @@
   display: flex;
   background: var(--k-surface);
   border-top-left-radius: 10px;
-  box-shadow: 0 -1px 0 rgb(255 255 255 / 0.9);
+  box-shadow: 0 -1px 0 var(--k-divider-shine);
 }
 .k-pane {
   position: relative;
@@ -388,7 +427,7 @@
   display: grid;
   place-items: center;
   color: var(--k-icon);
-  background: rgb(255 255 255 / 0.88);
+  background: var(--k-raised);
   box-shadow: 0 0 0 0.5px var(--k-hair);
 }
 .k-ptitle {
@@ -417,7 +456,7 @@
   font-weight: 500;
 }
 .k-seg span.on {
-  background: #fff;
+  background: var(--k-raised);
   color: var(--k-label);
   font-weight: 600;
   box-shadow:
@@ -466,7 +505,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--k-knob);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
 }
 .k-switch.on {
@@ -484,7 +523,7 @@
 }
 .k-flow {
   font-family: var(--font-serif);
-  color: #1d1d1f;
+  color: var(--k-label);
 }
 .k-flow h3 {
   font-size: 22px;
@@ -505,6 +544,9 @@
   margin: 0 0 12px;
   text-align: justify;
 }
+:root:lang(en) .k-flow p {
+  text-align: start;
+}
 .k-hl {
   border-radius: 2px;
   -webkit-box-decoration-break: clone;
@@ -524,12 +566,12 @@
 }
 .k-ul {
   text-decoration: underline;
-  text-decoration-color: rgb(0 122 255 / 0.9);
+  text-decoration-color: var(--k-underline);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
 }
 .k-sel {
-  background: rgb(0 122 255 / 0.2);
+  background: var(--k-selection);
   border-radius: 2px;
 }
 
@@ -551,7 +593,7 @@
   display: grid;
   place-items: center;
   border-radius: 18px;
-  background: rgb(243 241 237 / 0.8);
+  background: var(--k-chrome);
   box-shadow: 0 0 0 0.5px var(--k-hair);
   color: var(--k-label-2);
   font-weight: 500;
@@ -582,7 +624,7 @@
   width: 6px;
   height: 13px;
   border-radius: 4px;
-  background: #fff;
+  background: var(--k-raised);
   box-shadow:
     0 0 0 0.5px rgb(0 0 0 / 0.2),
     0 1px 3px rgb(0 0 0 / 0.18);
@@ -596,7 +638,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--k-raised);
   box-shadow:
     var(--k-card-shadow),
     0 0 0 0.5px var(--k-hair);
@@ -699,8 +741,8 @@
   height: 42px;
   padding: 0 18px;
   border-radius: 14px;
-  background: #1d1d1f;
-  color: #fff;
+  background: var(--k-node-fill);
+  color: var(--k-node-ink);
   font-size: 15px;
   font-weight: 600;
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
@@ -743,7 +785,7 @@
 }
 .k-card {
   position: absolute;
-  background: #fff;
+  background: var(--k-raised);
   border-radius: 12px;
   box-shadow:
     var(--k-card-shadow),
@@ -1008,7 +1050,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--k-raised);
   box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.18);
   display: grid;
   place-items: center;
@@ -1058,7 +1100,7 @@
 }
 .k-input {
   border-radius: 14px;
-  background: #fff;
+  background: var(--k-raised);
   box-shadow: inset 0 0 0 1px var(--k-sep);
   padding: 6px;
 }
@@ -1085,7 +1127,7 @@
 .k-input .ph {
   padding: 10px 6px 0;
   height: 54px;
-  color: rgb(60 60 67 / 0.45);
+  color: var(--k-icon);
 }
 .k-input .bar {
   display: flex;
@@ -1165,7 +1207,7 @@
   display: grid;
   place-items: center;
   margin: 0 10px 0 4px;
-  background: #fff;
+  background: var(--k-raised);
 }
 .k-check.on {
   background: var(--k-accent);
@@ -1244,7 +1286,7 @@
 }
 .k-sheet {
   position: absolute;
-  background: #fff;
+  background: var(--k-raised);
   border-radius: 16px;
   padding: 24px;
   box-shadow:
@@ -1287,7 +1329,7 @@
 .k-review {
   width: 340px;
   flex: none;
-  background: #fff;
+  background: var(--k-raised);
   box-shadow: inset 0.5px 0 0 var(--k-sep);
   display: flex;
   flex-direction: column;
@@ -1441,7 +1483,7 @@
   align-items: center;
   gap: 6px;
   border-radius: 24px;
-  background: #fff;
+  background: var(--k-raised);
   box-shadow:
     inset 0 0 0 0.5px var(--k-accent),
     var(--k-card-shadow);
@@ -1488,5 +1530,14 @@
   height: 10px;
   border-radius: 50%;
   background: var(--k-accent);
-  border: 2px solid #fff;
+  border: 2px solid var(--k-raised);
+}
+
+/* Keep accent controls legible against the lighter dark-mode accent. */
+:root.dark :is(.k-card .go.on, .k-input .send, .k-check.on) {
+  background: var(--k-accent-fill);
+}
+
+:root.dark .k-node.topic.org-new {
+  color: var(--k-accent);
 }

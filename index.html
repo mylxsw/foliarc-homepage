@@ -3,6 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      (() => {
+        let theme
+        try { theme = localStorage.getItem('foliarc.theme') } catch {}
+        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+      })()
+    </script>
+    <style>
+      html { background: #fbf9f5; color-scheme: light }
+      html.dark { background: #1b1917; color-scheme: dark }
+    </style>
     <title>Foliarc · 把读过的每一句，长成自己的知识结构</title>
     <meta name="description" content="Foliarc 把稍后读、PDF 与电子书阅读、划线摘录、AI 助手和思维导图放进同一个工作区。加入早鸟队列，锁定 $9.99 全平台买断价。" />
     <meta name="theme-color" content="#FBF9F5" />

@@ -1,24 +1,26 @@
+import { usePreferences } from '../lib/preferences'
 import { FeatureHead } from './FeatureHead'
 import { Reveal } from './Reveal'
 import { ScaledMock } from './ScaledMock'
 import { ReadingMock } from './mocks/ReadingMock'
 
 export function FeatureReading() {
+  const { t } = usePreferences()
   return (
     <div>
       <FeatureHead
         title={
           <>
-            划过的每一句，
+            {t('划过的每一句，')}
             <br />
-            都能一步回到原文
+            {t('都能一步回到原文')}
           </>
         }
         lead={
           <>
-            PDF、电子书、网页一起读，
+            {t('PDF、电子书、网页一起读，')}
             <br className="sm:hidden" />
-            划线即卡片，点卡片跳回原句。
+            {t('划线即卡片，点卡片跳回原句。')}
           </>
         }
       />

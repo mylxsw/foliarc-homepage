@@ -1,3 +1,4 @@
+import { usePreferences } from '../../lib/preferences'
 /**
  * Shared pieces of the Foliarc desktop UI, rebuilt from the Flutter widgets.
  * Icons are the real Lucide glyphs behind MMIcons (mm_icons.dart).
@@ -81,6 +82,7 @@ export function SetSidebar({
   vocab?: number
   tags?: [string, number][]
 }) {
+  const { t } = usePreferences()
   return (
     <aside className="k-side">
       <div className="k-side-top">
@@ -98,9 +100,9 @@ export function SetSidebar({
       </div>
       <div className="k-search">
         <I icon={Search} s={13} />
-        搜索
+        {t('搜索')}
       </div>
-      <div className="k-sec">文档</div>
+      <div className="k-sec">{t('文档')}</div>
       {docs.map((d) => (
         <div key={d.label} className={`k-row ${d.on ? 'on' : ''}`}>
           <I icon={FileText} />
@@ -108,7 +110,7 @@ export function SetSidebar({
           {d.trail}
         </div>
       ))}
-      <div className="k-sec">脑图</div>
+      <div className="k-sec">{t('脑图')}</div>
       {maps.map((m) => (
         <div key={m.label} className={`k-row ${m.on ? 'on' : ''}`}>
           <I icon={GraphStar} />
@@ -117,15 +119,15 @@ export function SetSidebar({
         </div>
       ))}
       {notes && notes.length > 0 && <NotesSection notes={notes} />}
-      <div className="k-sec">学习</div>
+      <div className="k-sec">{t('学习')}</div>
       <div className="k-row">
         <BookAIcon />
-        <span className="t">生词本</span>
+        <span className="t">{t('生词本')}</span>
         <span className="cnt">{vocab}</span>
       </div>
       {tags && (
         <>
-          <div className="k-sec">标签</div>
+          <div className="k-sec">{t('标签')}</div>
           <div className="k-tags">
             {tags.map(([t, n]) => (
               <span key={t} className="k-tag">
@@ -149,9 +151,10 @@ function BookAIcon() {
   return <I icon={BookA} />
 }
 function NotesSection({ notes }: { notes: string[] }) {
+  const { t } = usePreferences()
   return (
     <>
-      <div className="k-sec">笔记</div>
+      <div className="k-sec">{t('笔记')}</div>
       {notes.map((n) => (
         <div key={n} className="k-row">
           <I icon={NotebookText} />

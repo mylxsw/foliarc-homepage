@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { ChevronDown, Languages, Menu, Moon, Sun, X } from 'lucide-react'
+import { LANGUAGES, usePreferences, type Language } from '../lib/preferences'
 import { focusHeroForm } from '../lib/waitlist'
 
 const LINKS = [
@@ -8,8 +10,44 @@ const LINKS = [
   ['#faq', '常见问题'],
 ] as const
 
+function PreferenceControls({ mobile = false }: { mobile?: boolean }) {
+  const { t, language, setLanguage, theme, toggleTheme } = usePreferences()
+  const dark = theme === 'dark'
+  const Icon = dark ? Sun : Moon
+  const toggleLabel = t(dark ? '切换到浅色模式' : '切换到深色模式')
+  return (
+    <div className={mobile ? 'flex flex-wrap items-center justify-between gap-2' : 'flex shrink-0 items-center gap-1'}>
+      <label className="relative flex h-10 items-center rounded-full text-ink-2 hover:bg-paper-2 hover:text-ink focus-within:bg-paper-2">
+        <Languages className="pointer-events-none absolute left-3 size-4" aria-hidden />
+        <select
+          aria-label={t('语言')}
+          value={language}
+          onChange={(event) => setLanguage(event.target.value as Language)}
+          className="h-full cursor-pointer appearance-none rounded-full bg-transparent pr-8 pl-9 text-sm focus-visible:outline-2 focus-visible:outline-brand"
+        >
+          {LANGUAGES.map(({ code, name }) => <option key={code} value={code} lang={code}>{name}</option>)}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-3 size-3" aria-hidden />
+      </label>
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={toggleLabel}
+        title={toggleLabel}
+        className="inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-full px-3 text-sm text-ink-2 hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
+      >
+        <Icon className="size-[18px]" aria-hidden />
+        {mobile && t(dark ? '深色模式' : '浅色模式')}
+      </button>
+    </div>
+  )
+}
+
 export function Navbar() {
+  const { t } = usePreferences()
   const [scrolled, setScrolled] = useState(false)
+  const [open, setOpen] = useState(false)
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
     onScroll()
@@ -19,25 +57,62 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b bg-paper/85 backdrop-blur-xl backdrop-saturate-150 transition-colors ${
-        scrolled ? 'border-line' : 'border-transparent'
-      }`}
+      className={`sticky top-0 z-50 border-b bg-paper/95 text-ink backdrop-blur-xl transition-[border-color] ${scrolled || open ? 'border-line' : 'border-transparent'}`}
+      onKeyDown={(event) => {
+        if (open && event.key === 'Escape') {
+          setOpen(false)
+          document.getElementById('mobile-menu-toggle')?.focus()
+        }
+      }}
     >
-      <div className="wrap flex h-16 items-center gap-10">
-        <a href="#top" className="flex items-center gap-[9px] text-lg font-bold tracking-tight">
+      <div className="wrap flex h-16 items-center justify-between gap-3 lg:gap-6">
+        <a href="#top" onClick={() => setOpen(false)} className="flex shrink-0 items-center gap-[9px] text-lg font-bold tracking-tight">
           <img src="/foliarc-icon.png" alt="" className="size-8" width={32} height={32} />
           Foliarc
         </a>
-        <nav className="hidden gap-7 text-[15px] text-ink-2 md:flex">
+        <nav aria-label={t('导航')} className="hidden gap-5 text-[15px] whitespace-nowrap text-ink-2 lg:flex">
           {LINKS.map(([href, label]) => (
-            <a key={href} href={href} className="transition-colors hover:text-ink">
-              {label}
-            </a>
+            <a key={href} href={href} className="hover:text-ink">{t(label)}</a>
           ))}
         </nav>
-        <button type="button" onClick={focusHeroForm} className="btn-primary ml-auto h-9 px-4 text-sm">
-          加入早鸟队列
-        </button>
+        <div className="flex items-center gap-1.5 sm:gap-3">
+          <div className="hidden lg:block"><PreferenceControls /></div>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false)
+              focusHeroForm()
+            }}
+            className="btn-primary h-9 px-3 text-sm sm:px-4"
+          >
+            {t('加入早鸟队列')}
+          </button>
+          <button
+            id="mobile-menu-toggle"
+            type="button"
+            aria-label={t(open ? '关闭菜单' : '打开菜单')}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen(!open)}
+            className="grid size-10 place-items-center rounded-full text-ink-2 hover:bg-paper-2 hover:text-ink lg:hidden"
+          >
+            {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+          </button>
+        </div>
+      </div>
+      <div id="mobile-menu" hidden={!open} className="border-t border-line lg:hidden">
+        <div className="wrap py-3">
+          <nav aria-label={t('导航')} className="grid grid-cols-2 gap-1 pb-3 text-sm text-ink-2">
+            {LINKS.map(([href, label]) => (
+              <a key={href} href={href} onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-paper-2 hover:text-ink">
+                {t(label)}
+              </a>
+            ))}
+          </nav>
+          <div className="border-t border-line pt-2">
+            <PreferenceControls mobile />
+          </div>
+        </div>
       </div>
     </header>
   )

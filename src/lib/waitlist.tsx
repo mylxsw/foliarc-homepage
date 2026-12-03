@@ -1,12 +1,24 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { usePreferences } from './preferences'
 import { isValidEmail, normalizeEmail } from '../../worker/email'
 
 export type WaitlistStatus = 'idle' | 'submitting' | 'joined' | 'already_joined'
 
+const errors = {
+  invalid_email: '请输入有效的邮箱地址',
+  bad_request: '请求格式不正确',
+  storage_unavailable: '早鸟队列暂时不可用，请稍后再试。',
+  server_error: '服务暂时繁忙，请稍后再试。',
+  network_error: '网络连接失败，请稍后再试。',
+} as const
+
+export type WaitlistError = typeof errors[keyof typeof errors]
+type SubmitResult = { ok: true } | { ok: false; error: WaitlistError }
+
 interface WaitlistState {
   status: WaitlistStatus
   email: string
-  submit: (raw: string, honeypot: string) => Promise<{ ok: boolean; error?: string }>
+  submit: (raw: string, honeypot: string) => Promise<SubmitResult>
 }
 
 const STORAGE_KEY = 'foliarc.waitlist'
@@ -25,7 +37,6 @@ function remembered(): { email: string; status: WaitlistStatus } | null {
 function attribution() {
   const params = new URLSearchParams(location.search)
   return {
-    locale: navigator.language,
     referrer: document.referrer || undefined,
     utm_source: params.get('utm_source') ?? undefined,
     utm_medium: params.get('utm_medium') ?? undefined,
@@ -34,26 +45,27 @@ function attribution() {
 }
 
 export function WaitlistProvider({ children }: { children: ReactNode }) {
+  const { language } = usePreferences()
   const initial = useMemo(remembered, [])
   const [status, setStatus] = useState<WaitlistStatus>(initial?.status ?? 'idle')
   const [email, setEmail] = useState(initial?.email ?? '')
 
-  const submit = useCallback(async (raw: string, honeypot: string) => {
+  const submit = useCallback(async (raw: string, honeypot: string): Promise<SubmitResult> => {
     const normalized = normalizeEmail(raw)
-    if (!isValidEmail(normalized)) return { ok: false, error: '请输入有效的邮箱地址' }
+    if (!isValidEmail(normalized)) return { ok: false, error: errors.invalid_email }
     setStatus('submitting')
     try {
       const response = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: normalized, company: honeypot, ...attribution() }),
+        body: JSON.stringify({ email: normalized, company: honeypot, locale: language, ...attribution() }),
       })
-      const data = (await response.json().catch(() => ({}))) as { ok?: boolean; status?: string; message?: string }
-      if (!response.ok || !data.ok) {
+      const data = (await response.json().catch(() => ({}))) as { ok?: boolean; status?: string; error?: keyof typeof errors }
+      if (!response.ok || !data.ok || (data.status !== 'joined' && data.status !== 'already_joined')) {
         setStatus('idle')
-        return { ok: false, error: data.message ?? '服务暂时繁忙，请稍后再试。' }
+        return { ok: false, error: data.error && Object.hasOwn(errors, data.error) ? errors[data.error] : errors.server_error }
       }
-      const next: WaitlistStatus = data.status === 'already_joined' ? 'already_joined' : 'joined'
+      const next = data.status
       setEmail(normalized)
       setStatus(next)
       try {
@@ -64,9 +76,9 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
       return { ok: true }
     } catch {
       setStatus('idle')
-      return { ok: false, error: '网络连接失败，请稍后再试。' }
+      return { ok: false, error: errors.network_error }
     }
-  }, [])
+  }, [language])
 
   const value = useMemo(() => ({ status, email, submit }), [status, email, submit])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

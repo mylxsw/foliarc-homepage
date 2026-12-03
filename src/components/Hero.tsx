@@ -1,3 +1,4 @@
+import { usePreferences } from '../lib/preferences'
 import { useEffect, useState } from 'react'
 import { ScaledMock } from './ScaledMock'
 import { WaitlistForm } from './WaitlistForm'
@@ -20,23 +21,24 @@ function useDemoStep() {
 }
 
 export function Hero() {
+  const { t, language } = usePreferences()
   const step = useDemoStep()
   return (
     <section className="overflow-hidden pt-[104px] text-center max-sm:pt-14">
       <div className="wrap">
         <h1 className="mx-auto max-w-[960px] text-[66px] leading-[1.13] font-extrabold tracking-[-0.03em] max-md:text-[48px] max-sm:text-[36px] max-sm:leading-[1.22]">
-          把读过的
-          <span className="hero-quote font-serif font-bold tracking-[-0.01em] whitespace-nowrap">每一句</span>
-          ，<br />
-          长成自己的知识结构
+          {t('把读过的')}
+          <span className="hero-quote font-serif font-bold tracking-[-0.01em] sm:whitespace-nowrap">{t('每一句')}</span>
+          {t('，')}<br />
+          {t('长成自己的知识结构')}
         </h1>
-        <p className="lead mx-auto mt-[22px] max-w-[700px] text-[19px] max-sm:text-[16px]">划线即卡片，点卡片回原文，读不懂随时问 AI。</p>
+        <p className="lead mx-auto mt-[22px] max-w-[700px] text-[19px] max-sm:text-[16px]">{t('划线即卡片，点卡片回原文，读不懂随时问 AI。')}</p>
         <WaitlistForm id="join" className="mx-auto mt-10 max-sm:mt-8" />
         <p className="mt-[18px] text-[14.5px] text-ink-2 max-sm:text-[13.5px]">
-          上线前加入锁定 <b className="text-ink">$9.99</b> 全平台买断（原价 <s className="text-ink-3">$19.99</s>）
+          {t('上线前加入锁定')}<b className="text-ink">$9.99</b>{t('全平台买断（原价')}<s className="text-ink-3">$19.99</s>{language === 'en' ? ')' : '）'}
           <span className="max-sm:hidden"> · </span>
           <br className="sm:hidden" />
-          含 1 年免费更新
+          {t('含 1 年免费更新')}
         </p>
       </div>
       <div className="hero-stage relative mx-auto mt-[72px] max-w-[1240px] px-5 max-sm:mt-12 max-sm:px-4">
