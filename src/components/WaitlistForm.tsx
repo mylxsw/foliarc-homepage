@@ -10,7 +10,7 @@ interface Props {
 }
 
 export function WaitlistForm({ id, cta, className = '' }: Props) {
-  const { t, language } = usePreferences()
+  const { t } = usePreferences()
   const { status, email, submit } = useWaitlist()
   const [value, setValue] = useState('')
   const [honeypot, setHoneypot] = useState('')
@@ -40,12 +40,18 @@ export function WaitlistForm({ id, cta, className = '' }: Props) {
           <span className="grid size-9 flex-none place-items-center rounded-full bg-positive/15 text-positive">
             <Check className="size-5" strokeWidth={2.6} />
           </span>
-          <div className="min-w-0">
-            <b className="block text-base">{t(status === 'already_joined' ? '你已在早鸟队列中' : '已加入早鸟队列')}</b>
-            <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-2">
-              {t('已锁定 $9.99 全平台买断价。上线时我们会发邮件到')}{' '}
-              <em className="break-all font-semibold not-italic text-ink">{email}</em>{language === 'en' ? '.' : '。'}
-            </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-x-3 gap-y-1 max-[420px]:flex-col max-[420px]:items-start">
+              <b className="text-base leading-snug">{t(status === 'already_joined' ? '你已在早鸟队列中' : '已加入早鸟队列')}</b>
+              <span className="flex-none rounded-full bg-positive/15 px-2.5 py-0.5 text-[12.5px] font-semibold whitespace-nowrap text-positive">
+                $9.99 {t('已锁定')}
+              </span>
+            </div>
+            <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[13.5px] text-ink-2">
+              <span className="flex-none">{t('上线时通知')}</span>
+              <Mail className="size-3.5 flex-none text-ink-3" aria-hidden />
+              <span title={email} className="min-w-0 truncate font-semibold text-ink">{email}</span>
+            </div>
           </div>
         </div>
       </div>
