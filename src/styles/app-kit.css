@@ -65,7 +65,7 @@
   --k-selected: rgb(255 255 255 / 0.11);
   --k-hover: rgb(255 255 255 / 0.06);
   --k-accent: #f07b4c;
-  --k-accent-fill: #d95f34;
+  --k-accent-fill: #c24b22;
   --k-accent-tint: rgb(240 123 76 / 0.16);
   --k-positive: #52c985;
   --k-caution: #fbbf24;
@@ -1536,10 +1536,13 @@
   border: 2px solid var(--k-raised);
 }
 
-/* Dark ink preserves contrast on the coral controls. */
 :root.dark :is(.k-btn.primary, .k-card .go.on, .k-input .send, .k-check.on) {
   background: var(--k-accent-fill);
-  color: var(--color-paper);
+  color: #ffffff;
+}
+
+:root.dark .k-cite:not(.web) {
+  color: var(--k-accent);
 }
 
 :root.dark .k-win {

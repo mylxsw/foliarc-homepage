@@ -34,8 +34,8 @@
 :root.dark {
   --color-brand: #f07b4c;
   --color-brand-ink: #f5936b;
-  --color-brand-fill: #d95f34;
-  --color-brand-fill-hover: #e66b3f;
+  --color-brand-fill: #c24b22;
+  --color-brand-fill-hover: #cf562c;
   --color-brand-tint: rgb(240 123 76 / 0.14);
   --color-paper: #0d0e11;
   --color-paper-2: #14161a;
@@ -48,7 +48,7 @@
   --color-hairline: rgb(255 255 255 / 0.07);
   --color-positive: #52c985;
   --color-critical: #f87171;
-  --button-ink: var(--color-paper);
+  --button-ink: #ffffff;
   --button-shadow: rgb(0 0 0 / 0.42);
   --waitlist-shadow: rgb(0 0 0 / 0.45);
   --waitlist-success-line: rgb(82 201 133 / 0.29);
