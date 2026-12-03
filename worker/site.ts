@@ -75,10 +75,12 @@ export async function serveSite(request: Request, assets: Fetcher) {
     if (asset.status !== 404) {
       const mime = mimeTypes[url.pathname]
       const hashedAsset = /^\/assets\/.+-[\w-]{8,}\.(?:js|css)$/.test(url.pathname)
-      if (mime || hashedAsset) {
+      const brandImage = /^\/(?:og-image|favicon(?:-\d+x\d+)?|apple-touch-icon|foliarc-icon)\.png$/.test(url.pathname)
+      if (mime || hashedAsset || brandImage) {
         const headers = new Headers(asset.headers)
         if (mime) headers.set('Content-Type', mime)
         if (hashedAsset) headers.set('Cache-Control', 'public, max-age=31536000, immutable')
+        if (brandImage) headers.set('Cache-Control', 'public, max-age=604800')
         return new Response(asset.body, { status: asset.status, headers })
       }
       return asset

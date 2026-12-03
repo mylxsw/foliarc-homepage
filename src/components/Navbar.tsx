@@ -29,7 +29,7 @@ function PreferenceControls({ page, mobile = false }: { page: Page | '404'; mobi
           }}
           className="h-full cursor-pointer appearance-none rounded-full bg-transparent pr-8 pl-9 text-sm focus-visible:outline-2 focus-visible:outline-brand"
         >
-          {LANGUAGES.map(({ code, name }) => <option key={code} value={code} lang={code}>{name}</option>)}
+          {LANGUAGES.map(({ code, name, hreflang }) => <option key={code} value={code} lang={hreflang}>{name}</option>)}
         </select>
         <ChevronDown className="pointer-events-none absolute right-3 size-3" aria-hidden />
       </label>

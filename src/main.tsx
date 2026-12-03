@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
-import { routeFor } from './lib/routes'
+import { localeFor, routeFor } from './lib/routes'
 
 const root = document.getElementById('root')!
 const route = routeFor(location.pathname)
@@ -12,6 +12,6 @@ if (root.hasChildNodes()) {
   hydrateRoot(root, app)
 } else {
   // The Vite development server renders the unbuilt template.
-  document.documentElement.lang = route.language
+  document.documentElement.lang = localeFor(route.language).hreflang
   createRoot(root).render(app)
 }

@@ -14,7 +14,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/what-is-foliarc"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/what-is-foliarc"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/what-is-foliarc"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/what-is-foliarc"/>
   </url>
   <url>
     <loc>https://foliarc.app/faq</loc>
@@ -22,7 +22,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/faq"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/faq"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/faq"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/faq"/>
   </url>
   <url>
     <loc>https://foliarc.app/about</loc>
@@ -30,7 +30,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/about"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/about"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/about"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/about"/>
   </url>
   <url>
     <loc>https://foliarc.app/privacy</loc>
@@ -38,7 +38,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/privacy"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/privacy"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/privacy"/>
   </url>
   <url>
     <loc>https://foliarc.app/terms</loc>
@@ -46,7 +46,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/terms"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/terms"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/terms"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/terms"/>
   </url>
   <url>
     <loc>https://foliarc.app/en/</loc>
@@ -62,7 +62,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/what-is-foliarc"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/what-is-foliarc"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/what-is-foliarc"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/what-is-foliarc"/>
   </url>
   <url>
     <loc>https://foliarc.app/en/faq</loc>
@@ -70,7 +70,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/faq"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/faq"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/faq"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/faq"/>
   </url>
   <url>
     <loc>https://foliarc.app/en/about</loc>
@@ -78,7 +78,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/about"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/about"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/about"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/about"/>
   </url>
   <url>
     <loc>https://foliarc.app/en/privacy</loc>
@@ -86,7 +86,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/privacy"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/privacy"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/privacy"/>
   </url>
   <url>
     <loc>https://foliarc.app/en/terms</loc>
@@ -94,7 +94,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/terms"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/terms"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/terms"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/terms"/>
   </url>
   <url>
     <loc>https://foliarc.app/zh-tw/</loc>
@@ -110,7 +110,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/what-is-foliarc"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/what-is-foliarc"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/what-is-foliarc"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/what-is-foliarc"/>
   </url>
   <url>
     <loc>https://foliarc.app/zh-tw/faq</loc>
@@ -118,7 +118,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/faq"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/faq"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/faq"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/faq"/>
   </url>
   <url>
     <loc>https://foliarc.app/zh-tw/about</loc>
@@ -126,7 +126,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/about"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/about"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/about"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/about"/>
   </url>
   <url>
     <loc>https://foliarc.app/zh-tw/privacy</loc>
@@ -134,7 +134,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/privacy"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/privacy"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/privacy"/>
   </url>
   <url>
     <loc>https://foliarc.app/zh-tw/terms</loc>
@@ -142,6 +142,6 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/terms"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/terms"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/terms"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/terms"/>
   </url>
 </urlset>

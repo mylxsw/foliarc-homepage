@@ -50,7 +50,7 @@
   --color-critical: #ff9793;
 }
 
-:root:lang(zh-TW) {
+:root:lang(zh-Hant) {
   --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', system-ui, sans-serif;
   --font-serif: 'Songti TC', 'Noto Serif CJK TC', 'PMingLiU', Georgia, serif;
 }

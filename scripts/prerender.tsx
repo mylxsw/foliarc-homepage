@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server'
 import App from '../src/App'
 import { faqItems } from '../src/components/FAQ'
 import { localize, pageCopy } from '../src/lib/pages'
-import { ORIGIN, REPOSITORY, LANGUAGES, PUBLISHED_ROUTES, assetPath, pagePath, type Route } from '../src/lib/routes'
+import { ORIGIN, REPOSITORY, LANGUAGES, PUBLISHED_ROUTES, assetPath, localeFor, pagePath, type Route } from '../src/lib/routes'
 import { themeBootstrap } from '../src/lib/theme'
 
 const output = 'dist/client'
@@ -18,7 +18,7 @@ const lastModified = '2026-12-03'
 
 assert(entry, 'Vite did not emit a client module')
 assert(template.includes('<script>' + themeBootstrap + '</script>'), 'The theme script does not match the CSP source')
-assert(template.includes('<!--page-head-->') && template.includes('<div id="root"></div>'), 'Incomplete HTML template')
+assert(template.includes('<html lang="zh-Hans">') && template.includes('<!--page-head-->') && template.includes('<div id="root"></div>'), 'Incomplete HTML template')
 
 function escape(value: string) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -27,28 +27,30 @@ function escape(value: string) {
 function alternates(page: Exclude<Route['page'], '404'>) {
   return [
     ...LANGUAGES.map(({ code, hreflang }) => ({ hreflang, href: ORIGIN + pagePath(page, code) })),
-    { hreflang: 'x-default', href: ORIGIN + '/' },
+    { hreflang: 'x-default', href: ORIGIN + pagePath(page, 'zh-CN') },
   ]
 }
 
 function graph({ page, language }: Route, description: string) {
+  const { hreflang } = localeFor(language)
+  const localizedHome = ORIGIN + pagePath('home', language)
   const organization = {
     '@type': 'Organization', '@id': ORIGIN + '/#organization',
     name: 'Foliarc', url: ORIGIN, logo: appIcon, sameAs: [REPOSITORY],
   }
   const site = {
     '@type': 'WebSite', '@id': ORIGIN + '/#website', name: 'Foliarc', url: ORIGIN + '/',
-    inLanguage: LANGUAGES.map(({ code }) => code), publisher: { '@id': organization['@id'] },
+    inLanguage: LANGUAGES.map(locale => locale.hreflang), publisher: { '@id': organization['@id'] },
   }
   const application = {
-    '@type': 'SoftwareApplication', '@id': ORIGIN + '/#software',
-    name: 'Foliarc', url: ORIGIN + pagePath('what-is-foliarc', language), inLanguage: language,
+    '@type': 'SoftwareApplication', '@id': localizedHome + '#software',
+    name: 'Foliarc', url: ORIGIN + pagePath('what-is-foliarc', language), inLanguage: hreflang,
     applicationCategory: 'EducationalApplication', operatingSystem: 'macOS, iPadOS, iOS, Android',
     description: localize(language, pageCopy['what-is-foliarc'].description),
     featureList: localize(language, pageCopy['what-is-foliarc'].sections![0].text),
     publisher: { '@id': organization['@id'] },
     offers: {
-      '@type': 'Offer', url: ORIGIN + pagePath('home', language) + '#pricing',
+      '@type': 'Offer', url: localizedHome + '#pricing',
       price: '9.99', priceCurrency: 'USD',
       name: localize(language, ['早鸟买断价', 'Early-bird one-time price', '早鳥買斷價']),
       priceSpecification: {
@@ -63,7 +65,7 @@ function graph({ page, language }: Route, description: string) {
       '@type': 'FAQPage',
       '@id': ORIGIN + pagePath(page, language) + '#faq',
       description,
-      inLanguage: language,
+      inLanguage: hreflang,
       mainEntity: faqItems(language, page === 'faq').map(({ question, answer }) => ({
         '@type': 'Question', name: question,
         acceptedAnswer: { '@type': 'Answer', text: answer },
@@ -88,7 +90,7 @@ function renderHead(route: Route) {
   if (page === '404') return [...common, meta('name', 'robots', 'noindex')].join('\n    ')
 
   const canonical = ORIGIN + pagePath(page, language)
-  const ogLocale = LANGUAGES.find(({ code }) => code === language)!.ogLocale
+  const { ogLocale } = localeFor(language)
   return [
     ...common,
     `<link rel="canonical" href="${canonical}" />`,
@@ -114,7 +116,7 @@ function renderHead(route: Route) {
 for (const route of [...PUBLISHED_ROUTES, ...LANGUAGES.map(({ code: language }) => ({ page: '404' as const, language }))]) {
   const path = join(output, assetPath(route))
   const body = renderToString(<App route={route} />)
-  const html = template.replace('<html lang="zh-CN">', `<html lang="${route.language}">`)
+  const html = template.replace('<html lang="zh-Hans">', `<html lang="${localeFor(route.language).hreflang}">`)
     .replace('<!--page-head-->', () => renderHead(route))
     .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`)
   mkdirSync(dirname(path), { recursive: true })

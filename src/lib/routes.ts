@@ -12,16 +12,16 @@ export const PAGES = ['home', 'what-is-foliarc', 'faq', 'about', 'privacy', 'ter
 export type Page = typeof PAGES[number]
 export type Route = { language: Language; page: Page | '404' }
 
-function prefixFor(language: Language) {
-  return LANGUAGES.find(item => item.code === language)!.prefix
+export function localeFor(language: Language) {
+  return LANGUAGES.find(item => item.code === language)!
 }
 
 export function pagePath(page: Page, language: Language) {
-  return prefixFor(language) + (page === 'home' ? '/' : '/' + page)
+  return localeFor(language).prefix + (page === 'home' ? '/' : '/' + page)
 }
 
 export function assetPath({ page, language }: Route) {
-  return prefixFor(language) + '/' + (page === 'home' ? 'index' : page) + '.html'
+  return localeFor(language).prefix + '/' + (page === 'home' ? 'index' : page) + '.html'
 }
 
 export const PUBLISHED_ROUTES = LANGUAGES.flatMap(({ code: language }) =>
