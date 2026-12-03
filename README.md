@@ -1,6 +1,6 @@
 # Foliarc Homepage
 
-The official website for Foliarc: an early-bird waitlist landing page with a real backend.
+The [official website for Foliarc](https://foliarc.app): an early-bird waitlist landing page with a real backend.
 
 > This repository (the website) is open source. Foliarc itself is a paid, closed-source app.
 
@@ -61,7 +61,7 @@ npm run db:migrate:remote
 npm run deploy               # vite build + wrangler deploy
 ```
 
-Then attach your domain under *Workers & Pages → foliarc-homepage → Settings → Domains & Routes*.
+The production custom domain, `foliarc.app`, is managed under *Workers & Pages → foliarc-homepage → Settings → Domains & Routes*. Leave `route` and `routes` out of `wrangler.jsonc` to keep domain management in the dashboard.
 
 Export the list later:
 
