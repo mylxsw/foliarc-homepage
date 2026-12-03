@@ -70,11 +70,30 @@ When adding or changing a canonical route, update `src/lib/routes.ts` and the of
 
 In the Cloudflare zone, Always Use HTTPS is enabled. A proxied `www` CNAME and a Single Redirect send visitors to `https://foliarc.app` with a 301, preserving the path and query string.
 
-Export the list later:
+### View or export the production waitlist
+
+In the Cloudflare dashboard, open **Storage & databases → D1 SQL Database → foliarc-waitlist → Console**. To view the 20 most recent signups from a terminal, run:
+
+```bash
+npx wrangler d1 execute foliarc-waitlist --remote \
+  --command "SELECT email, utm_source, country, created_at FROM waitlist_signups ORDER BY id DESC LIMIT 20"
+```
+
+To export the full table as SQL, run:
 
 ```bash
 npx wrangler d1 export foliarc-waitlist --remote --table waitlist_signups --output waitlist.sql
 ```
+
+### Apprise Telegram notifications
+
+The Worker sends a background notification to the configured Apprise `event` tag after each new signup. Set the production Worker secret with:
+
+```bash
+npx wrangler secret put APPRISE_BASIC_AUTH
+```
+
+Enter the Apprise credential in `username:password` format when prompted. You can also add it as a Secret under **Workers & Pages → foliarc-homepage → Settings → Variables and Secrets**. Notifications start when the secret is set. The Apprise tag should point to a private Telegram destination because notifications contain signup email addresses.
 
 ## API
 

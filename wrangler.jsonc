@@ -6,6 +6,10 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  "vars": {
+    "APPRISE_URL": "https://apprise.fallout.in/notify/apprise",
+    "APPRISE_TAG": "event"
+  },
   // The Worker selects prerendered HTML and sets cache and security headers.
   "assets": {
     "binding": "ASSETS",

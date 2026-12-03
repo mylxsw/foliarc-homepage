@@ -14,6 +14,9 @@ export interface Env {
   DB?: D1Database
   ASSETS?: Fetcher
   TURNSTILE_SECRET_KEY?: string
+  APPRISE_URL?: string
+  APPRISE_TAG?: string
+  APPRISE_BASIC_AUTH?: string
 }
 
 type Json = Record<string, unknown>
@@ -70,7 +73,39 @@ async function readBody(request: Request): Promise<Json | null> {
   }
 }
 
-export async function handleWaitlist(request: Request, env: Env): Promise<Response> {
+async function notifyNewSignup(
+  db: D1Database,
+  apprise: { url: string; basicAuth: string; tag: string },
+  signup: { email: string; source: string | null; country: string | null },
+) {
+  try {
+    const time = new Date().toISOString()
+    const count = await db.prepare('SELECT COUNT(*) AS total FROM waitlist_signups').first<{ total: number }>()
+    const form = new FormData()
+    form.set('tag', apprise.tag)
+    form.set('body', [
+      '🎉 Foliarc 新早鸟用户加入',
+      `邮箱: ${signup.email}`,
+      `当前总人数: ${count?.total ?? '未知'}`,
+      `来源: ${signup.source ?? '未标记'} | 地区: ${signup.country ?? '未知'}`,
+      `时间: ${time}`,
+    ].join('\n'))
+
+    const response = await fetch(apprise.url, {
+      method: 'POST',
+      headers: { Authorization: `Basic ${btoa(apprise.basicAuth)}` },
+      body: form,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(5000),
+    })
+    if (!response.ok) console.warn('[waitlist] Apprise returned HTTP', response.status)
+    await response.body?.cancel()
+  } catch {
+    console.warn('[waitlist] Apprise notification failed')
+  }
+}
+
+export async function handleWaitlist(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { DB: db, TURNSTILE_SECRET_KEY: turnstileSecret } = env
   if (!db) return json({ ok: false, error: 'storage_unavailable', message: MESSAGES.noDb }, 503)
 
@@ -133,6 +168,13 @@ export async function handleWaitlist(request: Request, env: Env): Promise<Respon
     if (result.meta.changes === 0) {
       return json({ ok: true, status: 'already_joined', message: MESSAGES.already })
     }
+    if (env.APPRISE_URL && env.APPRISE_BASIC_AUTH) {
+      ctx.waitUntil(notifyNewSignup(
+        db,
+        { url: env.APPRISE_URL, basicAuth: env.APPRISE_BASIC_AUTH, tag: env.APPRISE_TAG || 'event' },
+        { email, source: row.utm_source, country: row.country },
+      ))
+    }
     return json({ ok: true, status: 'joined', message: MESSAGES.joined }, 201)
   } catch (error) {
     const message = String(error)
@@ -162,7 +204,7 @@ async function handleHealth(env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url)
 
     if (pathname === '/api/health') {
@@ -172,7 +214,7 @@ export default {
 
     if (pathname === '/api/waitlist') {
       if (request.method !== 'POST') return methodNotAllowed('POST')
-      return handleWaitlist(request, env)
+      return handleWaitlist(request, env, ctx)
     }
 
     if (pathname.startsWith('/api/')) return json({ ok: false, error: 'not_found' }, 404)
