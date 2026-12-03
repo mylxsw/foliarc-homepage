@@ -2,6 +2,7 @@ import { ORIGIN } from '../src/lib/routes'
 
 const TEN_MINUTES = 600
 const ONE_DAY = 86400
+const MAX_REQUESTS_PER_DAY = 50
 
 export async function allowWaitlistRequest(db: D1Database, ip: string) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip))
@@ -16,8 +17,8 @@ export async function allowWaitlistRequest(db: D1Database, ip: string) {
       INSERT INTO waitlist_rate_limits (ip_hash, created_at)
       SELECT ?1, ?2
       WHERE (SELECT COUNT(*) FROM waitlist_rate_limits WHERE ip_hash = ?1 AND created_at > ?3) < 5
-        AND (SELECT COUNT(*) FROM waitlist_rate_limits WHERE ip_hash = ?1 AND created_at > ?4) < 15
-    `).bind(ipHash, now, now - TEN_MINUTES, now - ONE_DAY),
+        AND (SELECT COUNT(*) FROM waitlist_rate_limits WHERE ip_hash = ?1 AND created_at > ?4) < ?5
+    `).bind(ipHash, now, now - TEN_MINUTES, now - ONE_DAY, MAX_REQUESTS_PER_DAY),
   ])
   return admission.meta.changes === 1
 }

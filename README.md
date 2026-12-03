@@ -103,7 +103,7 @@ Body (JSON or form-encoded):
 | `503` | `{ ok: false, error: "storage_unavailable" }` (no D1 binding or table) |
 | `503` | `{ ok: false, error: "captcha_unavailable" }` |
 
-The Worker caps each IP at 5 requests per 10 minutes and 15 per 24 hours. D1 stores IP hashes and timestamps for this check. The zone WAF separately limits bursts on `foliarc.app`. The browser loads the public sitekey from `.env.production`. Set `TURNSTILE_SECRET_KEY` with `wrangler secret put` for the production Worker.
+The Worker caps each IP at 5 requests per 10 minutes and 50 per 24 hours. D1 stores IP hashes and timestamps for this check. The zone WAF separately limits bursts on `foliarc.app`. The browser loads the public sitekey from `.env.production`. Set `TURNSTILE_SECRET_KEY` with `wrangler secret put` for the production Worker.
 
 ### `GET /api/health`
 
