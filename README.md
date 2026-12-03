@@ -48,7 +48,7 @@ npx wrangler d1 execute foliarc-waitlist --local \
   --command "SELECT id, email, locale, utm_source, country, created_at FROM waitlist_signups ORDER BY id DESC LIMIT 20"
 ```
 
-If you skip the migration, the API answers `503 storage_unavailable` and logs which command to run. `GET /api/health` shows the state (`database: ok | missing_binding | not_migrated`).
+If you skip the migrations, `POST /api/waitlist` answers `503 storage_unavailable`. `GET /api/health` checks both waitlist tables. The production Turnstile widget only accepts the two production hostnames, so a successful local signup needs a mocked Siteverify response.
 
 Useful URL parameters: `?still` (no scroll animations, used for screenshots), `?fresh` (ignore the "already joined" state remembered in this browser), `?ai=verify` (open the AI demo on web verification), `?org=before` (open the mind map demo before organizing).
 
@@ -85,7 +85,8 @@ Body (JSON or form-encoded):
 | field | required | notes |
 | --- | --- | --- |
 | `email` | yes | trimmed, NFKC-normalized, lower-cased, then validated |
-| `company` | no | honeypot; must be empty. Bots that fill it get a fake success and nothing is stored |
+| `turnstileToken` | yes | single-use Turnstile token verified by the Worker |
+| `company` | no | honeypot; leave empty |
 | `locale`, `referrer`, `utm_source`, `utm_medium`, `utm_campaign` | no | sent automatically by the site |
 
 `country` comes from `request.cf.country`, `user_agent` from the request header.
@@ -96,7 +97,13 @@ Body (JSON or form-encoded):
 | `200` | `{ ok: true, status: "already_joined", message: "已在早鸟队列中，已锁定 $9.99 早鸟价。" }`. A repeat email is not an error and reveals nothing about the earlier sign-up |
 | `422` | `{ ok: false, error: "invalid_email" }` |
 | `400` | `{ ok: false, error: "bad_request" }` (malformed or > 4 KB body) |
+| `400` | `{ ok: false, error: "disposable_email" }` or `{ ok: false, error: "captcha_required" }` |
+| `403` | `{ ok: false, error: "captcha_failed" }` |
+| `429` | `{ ok: false, error: "rate_limited" }` (the zone WAF can also return its own 429) |
 | `503` | `{ ok: false, error: "storage_unavailable" }` (no D1 binding or table) |
+| `503` | `{ ok: false, error: "captcha_unavailable" }` |
+
+The Worker caps each IP at 5 requests per 10 minutes and 15 per 24 hours. D1 stores IP hashes and timestamps for this check. The zone WAF separately limits bursts on `foliarc.app`. The browser loads the public sitekey from `.env.production`. Set `TURNSTILE_SECRET_KEY` with `wrangler secret put` for the production Worker.
 
 ### `GET /api/health`
 

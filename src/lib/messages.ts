@@ -291,6 +291,11 @@ export const translations = {
   "Foliarc 是一款跨平台阅读与知识整理应用。你可以保存文章、阅读资料、把摘录做成可回原文的卡片，再整理成心智图。": ["Foliarc is a cross-platform app for reading and organizing knowledge. Save articles, read your library, turn excerpts into cards with links to the source, and organize them into a mind map.", "Foliarc 是一款跨平台閱讀與知識整理應用程式。你可以收存文章、閱讀資料、把摘錄做成能回到原文的卡片，再整理成心智圖。"],
   "离线时还能用吗？": ["Can I use Foliarc offline?", "離線時還能用嗎？"],
   "已保存在设备上的资料可以离线阅读、划线和整理脑图。联网查证或使用云端 AI 模型需要网络连接。": ["Read and highlight files saved on your device and organize mind maps offline. Online fact-checking and cloud AI models need an internet connection.", "已保存在裝置上的資料可以離線閱讀、畫線和整理心智圖。上網查證與使用雲端 AI 模型需要網路連線。"],
+  "请使用常用邮箱，暂不支持一次性临时邮箱。": ["Use an email address you check regularly. Disposable addresses aren’t supported.", "請使用常用的電子郵件地址，暫不支援一次性信箱。"],
+  "请求过于频繁，请稍后再试。": ["Too many attempts. Please try again later.", "嘗試次數過多，請稍後再試。"],
+  "请先完成人机验证。": ["Please complete the verification first.", "請先完成真人驗證。"],
+  "验证未通过，请重试。": ["Verification failed. Please try again.", "驗證未通過，請再試一次。"],
+  "暂时无法加载验证，请稍后再试。": ["Verification is temporarily unavailable. Please try again shortly.", "暫時無法載入驗證，請稍後再試。"],
 } as const
 
 export type Message = keyof typeof translations

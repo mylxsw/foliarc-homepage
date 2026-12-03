@@ -23,10 +23,11 @@ function contentSecurityPolicy() {
     return [
       "default-src 'self'",
       // Cloudflare automatically injects its existing, versioned Web Analytics beacon.
-      `script-src 'self' 'sha256-${hash}' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/`,
+      `script-src 'self' 'sha256-${hash}' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/ https://challenges.cloudflare.com`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data:",
-      "connect-src 'self'",
+      "connect-src 'self' https://challenges.cloudflare.com",
+      "frame-src https://challenges.cloudflare.com",
       "object-src 'none'",
       "base-uri 'none'",
       "frame-ancestors 'none'",

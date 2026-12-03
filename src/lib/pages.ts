@@ -107,6 +107,14 @@ export const pageCopy: Record<Page | '404', PageCopy> = {
         ],
       },
       {
+        heading: ['防滥用验证', 'Abuse prevention', '防止濫用'],
+        text: [
+          '提交时使用 Cloudflare Turnstile 验证。为限制重复请求，我们将 IP 地址的哈希值和请求时间用于计算 24 小时内的请求次数，并在处理请求时清理过期记录。',
+          'Cloudflare Turnstile verifies submissions. We use a hashed IP address and request time to count attempts over a 24-hour window. Expired entries are removed as new requests are processed.',
+          '提交時使用 Cloudflare Turnstile 驗證。為限制重複請求，我們使用 IP 位址的雜湊值與請求時間計算 24 小時內的次數，並在處理新請求時清除過期紀錄。',
+        ],
+      },
+      {
         heading: ['应用资料以本地保存为主', 'App data is local first', '應用程式資料以本機儲存為主'],
         text: [
           '你的阅读资料、摘录和脑图通常保存在自己的设备。主动使用云端 AI 或联网查证时，请求所需的选中内容或查询可能发送给你选择的服务。阅读、划线和整理不要求使用云端 AI。',

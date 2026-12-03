@@ -8,10 +8,12 @@
  */
 import { serveSite } from './site'
 import { normalizeEmail, isValidEmail } from './email'
+import { allowWaitlistRequest, isDisposableEmail, verifyTurnstile } from './waitlist-protection'
 
 export interface Env {
   DB?: D1Database
   ASSETS?: Fetcher
+  TURNSTILE_SECRET_KEY?: string
 }
 
 type Json = Record<string, unknown>
@@ -29,6 +31,11 @@ export const MESSAGES = {
   joined: '已加入早鸟队列，已为你锁定 $9.99 全平台买断价。上线时邮件通知你。',
   already: '已在早鸟队列中，已锁定 $9.99 早鸟价。',
   invalid: '请输入有效的邮箱地址',
+  disposable: '请使用常用邮箱，暂不支持一次性临时邮箱。',
+  limited: '请求过于频繁，请稍后再试。',
+  captchaRequired: '请先完成人机验证。',
+  captchaFailed: '验证未通过，请重试。',
+  captchaUnavailable: '暂时无法加载验证，请稍后再试。',
   badRequest: '请求格式不正确',
   noDb: '早鸟队列暂时不可用，请稍后再试。',
   server: '服务暂时繁忙，请稍后再试。',
@@ -64,22 +71,42 @@ async function readBody(request: Request): Promise<Json | null> {
 }
 
 export async function handleWaitlist(request: Request, env: Env): Promise<Response> {
+  const { DB: db, TURNSTILE_SECRET_KEY: turnstileSecret } = env
+  if (!db) return json({ ok: false, error: 'storage_unavailable', message: MESSAGES.noDb }, 503)
+
+  const ip = request.headers.get('CF-Connecting-IP')
+  if (!ip) return json({ ok: false, error: 'bad_request', message: MESSAGES.badRequest }, 400)
+
+  try {
+    if (!await allowWaitlistRequest(db, ip)) {
+      return json({ ok: false, error: 'rate_limited', message: MESSAGES.limited }, 429)
+    }
+  } catch {
+    console.error('[waitlist] rate limit storage unavailable')
+    return json({ ok: false, error: 'storage_unavailable', message: MESSAGES.noDb }, 503)
+  }
+
   const body = await readBody(request)
   if (!body) return json({ ok: false, error: 'bad_request', message: MESSAGES.badRequest }, 400)
 
-  // Honeypot: real visitors never see or fill `company`. Pretend success so
-  // bots get no signal, but store nothing.
-  if (clip(body.company)) return json({ ok: true, status: 'joined', message: MESSAGES.joined })
-
   const email = normalizeEmail(body.email)
-  if (!email || !isValidEmail(email)) {
-    return json({ ok: false, error: 'invalid_email', message: MESSAGES.invalid }, 422)
+  if (!isValidEmail(email)) return json({ ok: false, error: 'invalid_email', message: MESSAGES.invalid }, 422)
+  if (isDisposableEmail(email)) return json({ ok: false, error: 'disposable_email', message: MESSAGES.disposable }, 400)
+
+  const token = typeof body.turnstileToken === 'string' ? body.turnstileToken.trim() : ''
+  if (!token) return json({ ok: false, error: 'captcha_required', message: MESSAGES.captchaRequired }, 400)
+  if (token.length > 2048) return json({ ok: false, error: 'captcha_failed', message: MESSAGES.captchaFailed }, 403)
+
+  const verification = turnstileSecret ? await verifyTurnstile(turnstileSecret, token, ip) : 'unavailable'
+  if (verification === 'unavailable') {
+    return json({ ok: false, error: 'captcha_unavailable', message: MESSAGES.captchaUnavailable }, 503)
+  }
+  if (verification !== 'verified') {
+    return json({ ok: false, error: 'captcha_failed', message: MESSAGES.captchaFailed }, 403)
   }
 
-  if (!env.DB) {
-    console.warn('[waitlist] D1 binding "DB" is missing. Run `npm run db:migrate:local` and use `npm run dev`.')
-    return json({ ok: false, error: 'storage_unavailable', message: MESSAGES.noDb }, 503)
-  }
+  // A honeypot match can look successful, but cannot write a signup.
+  if (clip(body.company)) return json({ ok: true, status: 'joined', message: MESSAGES.joined })
 
   const cf = (request as Request & { cf?: { country?: string } }).cf
   const row = {
@@ -95,7 +122,7 @@ export async function handleWaitlist(request: Request, env: Env): Promise<Respon
   try {
     // ON CONFLICT DO NOTHING: a repeat sign-up is not an error, and we never
     // reveal anything about the existing row.
-    const result = await env.DB.prepare(
+    const result = await db.prepare(
       `INSERT INTO waitlist_signups (email, locale, referer, utm_source, utm_medium, utm_campaign, country, user_agent)
        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
        ON CONFLICT(email) DO NOTHING`,
@@ -113,7 +140,7 @@ export async function handleWaitlist(request: Request, env: Env): Promise<Respon
       console.error('[waitlist] Table missing. Apply migrations: npm run db:migrate:local / db:migrate:remote')
       return json({ ok: false, error: 'storage_unavailable', message: MESSAGES.noDb }, 503)
     }
-    console.error('[waitlist] insert failed', message)
+    console.error('[waitlist] insert failed')
     return json({ ok: false, error: 'server_error', message: MESSAGES.server }, 500)
   }
 }
@@ -122,7 +149,10 @@ async function handleHealth(env: Env): Promise<Response> {
   let database: 'ok' | 'missing_binding' | 'not_migrated' | 'error' = 'missing_binding'
   if (env.DB) {
     try {
-      await env.DB.prepare('SELECT 1 FROM waitlist_signups LIMIT 1').first()
+      await env.DB.batch([
+        env.DB.prepare('SELECT 1 FROM waitlist_signups LIMIT 1'),
+        env.DB.prepare('SELECT 1 FROM waitlist_rate_limits LIMIT 1'),
+      ])
       database = 'ok'
     } catch (error) {
       database = String(error).includes('no such table') ? 'not_migrated' : 'error'

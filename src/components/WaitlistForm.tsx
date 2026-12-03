@@ -1,6 +1,7 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { Check, LoaderCircle, Mail } from 'lucide-react'
 import { usePreferences } from '../lib/preferences'
+import { requestTurnstileToken } from '../lib/turnstile'
 import { useWaitlist, type WaitlistError } from '../lib/waitlist'
 
 interface Props {
@@ -10,7 +11,8 @@ interface Props {
 }
 
 export function WaitlistForm({ id, cta, className = '' }: Props) {
-  const { t } = usePreferences()
+  const { t, theme, language } = usePreferences()
+  const challenge = useRef<HTMLDivElement>(null)
   const { status, email, submit } = useWaitlist()
   const [value, setValue] = useState('')
   const [honeypot, setHoneypot] = useState('')
@@ -24,7 +26,8 @@ export function WaitlistForm({ id, cta, className = '' }: Props) {
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     if (busy) return
-    const result = await submit(value, honeypot)
+    const result = await submit(value, honeypot, () => requestTurnstileToken(challenge.current, theme, language))
+    if (!result) return
     if (!result.ok) {
       setError(result.error)
       setShake((n) => n + 1)
@@ -63,6 +66,8 @@ export function WaitlistForm({ id, cta, className = '' }: Props) {
       <form
         key={shake}
         noValidate
+        action="/api/waitlist"
+        method="post"
         onSubmit={onSubmit}
         className={`wl-form flex h-14 items-center gap-1.5 rounded-full bg-card py-1.5 pr-1.5 pl-[18px] ${error ? 'is-error' : ''}`}
       >
@@ -98,6 +103,7 @@ export function WaitlistForm({ id, cta, className = '' }: Props) {
           {busy ? <LoaderCircle className="size-4 animate-spin" aria-label={t('提交中')} /> : (cta ?? t('加入早鸟队列'))}
         </button>
       </form>
+      <div ref={challenge} className="flex justify-center" />
       {error && (
         <p id={errorId} role="alert" className="mt-2 pl-5 text-left text-[13.5px] text-critical">
           {t(error)}
