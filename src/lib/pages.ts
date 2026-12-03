@@ -2,7 +2,7 @@ import type { Language, Page } from './routes'
 
 type Localized = readonly [simplified: string, english: string, traditional: string]
 type ChineseLanguage = Exclude<Language, 'en'>
-type Section = { heading: Localized; text: Localized }
+type Section = { heading: Localized } & ({ text: Localized } | { items: Localized[] })
 type PageCopy = {
   label: Localized
   title: Localized
@@ -19,6 +19,35 @@ export const chineseHero = {
   'zh-CN': ['读过的书和文章，', '不再划完就忘'],
   'zh-TW': ['讀過的書和文章，', '畫過的重點也記得住'],
 } as const
+
+export const readingScenarios: Localized[] = [
+  [
+    '看到好文章就存起来。通勤或出门时，存到设备上的文章没网也能读。',
+    'Save an article when you find it, then read the downloaded copy offline on your commute or while traveling.',
+    '看到想讀的文章就先存下來。通勤或出門時，存在裝置上的文章沒網路也能讀。',
+  ],
+  [
+    '精读论文或专业书时，划线会自动生成脑图卡片。写东西时点一下卡片，就能跳回原句核对上下文。',
+    'Highlight a passage in a paper or a technical book to create a mind map card automatically. Open the card while writing to check the exact passage in context.',
+    '細讀論文或專業書籍時，畫下的重點會自動變成心智圖卡片。動筆時點一下卡片，就能回到原句查看前後文。',
+  ],
+  [
+    '读到陌生术语就选中问 AI。遇到拿不准的数据或说法，可以联网查证并查看出处。',
+    'Select an unfamiliar term and ask AI to explain it. If a figure or claim seems uncertain, check it online and inspect the sources.',
+    '遇到陌生術語，選取文字就能請 AI 解釋。對數字或說法有疑問時，可以上網查證、查看出處。',
+  ],
+  [
+    '选几篇同主题的文章放在一起读，一键把摘录整理成总览脑图，确认结构后再保存。',
+    'Read several articles on one topic together and generate an overview mind map of their excerpts in one click. Review the structure before saving it.',
+    '挑幾篇同主題的文章一起讀，按一下就能把摘錄整理成一張心智圖，確認架構後再儲存。',
+  ],
+]
+
+export const readingFormats: Localized = [
+  '支持阅读 PDF、EPUB、MOBI、Markdown 和网页。思维导图可导出为 XMind、Markdown 或 OPML。',
+  'Read PDF, EPUB, MOBI, Markdown, and web pages. Export mind maps as XMind, Markdown, or OPML.',
+  '支援閱讀 PDF、EPUB、MOBI、Markdown 和網頁。心智圖可匯出為 XMind、Markdown 或 OPML。',
+]
 
 export const pageCopy: Record<Page | '404', PageCopy> = {
   home: {
@@ -39,18 +68,34 @@ export const pageCopy: Record<Page | '404', PageCopy> = {
     title: ['Foliarc 是什么？', 'What is Foliarc?', 'Foliarc 是什麼？'],
     chineseTitleDetail: { 'zh-CN': '跨平台阅读与知识整理', 'zh-TW': '跨平台閱讀與知識整理' },
     description: [
-      'Foliarc 是一款跨平台阅读与知识整理应用。把文章存起来慢慢读，划线做卡片，遇到疑问用 AI 查证，再把摘录整理成思维导图。资料默认保存在本地。',
-      'Foliarc is a local-first, cross-platform app for reading and organizing knowledge. Save articles, link highlights to sources, ask AI, and build mind maps.',
-      'Foliarc 是一款跨平台閱讀與知識整理 App。把文章存下來慢慢讀，畫重點做成卡片，遇到疑問用 AI 查證，再把摘錄整理成心智圖。資料預設存在自己的裝置上。',
+      'Foliarc 是一款本地优先的跨平台深度阅读工具，让你集中读 PDF、电子书和网页长文，把划线整理成能回到原句的脑图卡片，遇到疑问随时用 AI 查证。',
+      'Foliarc is a local-first, cross-platform workspace for deep reading and organizing knowledge from PDFs, ebooks, and long-form web articles, with mind map cards linked to source passages and AI for checking claims as you read.',
+      'Foliarc 是一款以本機儲存為主的跨平台深度閱讀工具，讓你集中閱讀 PDF、電子書和網路長文，把重點整理成能點回原句的心智圖卡片，遇到疑問也能用 AI 查證。',
     ],
     sections: [
       {
-        heading: ['从收藏文章到整理脑图', 'From reading list to mind map', '從存文章到整理心智圖'],
-        text: [
-          '先把网页存起来，有空再读。PDF、EPUB、MOBI、Markdown 和网页都能在 Foliarc 里打开。划线会生成卡片，点一下就能跳回原句。遇到疑问，选中段落问 AI，也能联网查证、查看出处。读完后，可以让 AI 把摘录整理成脑图，确认后再保存。脑图支持导出为 XMind、Markdown 或 OPML。',
-          'Save web articles for later and read PDFs, EPUB, MOBI, Markdown, and web pages in one workspace. Turn highlights into cards that link to the original passage. Ask AI about a selection or check a claim online with sources. Review the proposed mind map before applying it, then export it as XMind, Markdown, or OPML.',
-          '先把網頁存下來，有空再讀。PDF、EPUB、MOBI、Markdown 和網頁都能在 Foliarc 開啟。畫過的重點會變成卡片，一點就能回到原句。遇到疑問，選取段落就能問 AI，也可以上網查證、查看出處。讀完後，可以請 AI 把摘錄整理成心智圖，確認後再儲存。心智圖可匯出為 XMind、Markdown 或 OPML。',
+        heading: ['适合哪些人', 'Who it’s for', '適合哪些人'],
+        items: [
+          ['研究者、学生和备考人群。精读论文、教材和专业书，整理有出处的摘录与提纲。', 'Researchers, students, and exam candidates who work through papers, textbooks, and technical books and need outlines with traceable sources.', '研究者、學生和準備考試的人。細讀論文、教材與專業書籍，把有出處的摘錄整理成大綱。'],
+          ['知识工作者、创作者和开发者。读行业报告、技术文档和参考文章，把零散资料整理成写作或项目提纲。', 'Knowledge workers, creators, and developers who turn industry reports, technical documentation, and reference articles into outlines for writing or projects.', '知識工作者、創作者和開發者。讀產業報告、技術文件和參考文章，把零散資料整理成寫作或專案大綱。'],
+          ['喜欢深度阅读的人。把想读的长文和书存下来，读完之后还能找回当时划下的句子。', 'Anyone who enjoys deep reading and wants to finish saved articles and books, then find the passages they marked.', '喜歡深度閱讀的人。把想讀的長文和書存下來，讀完後還找得到當時畫下的句子。'],
         ],
+      },
+      {
+        heading: ['四个常用场景', 'Four ways to use Foliarc', '四種常見用法'],
+        items: readingScenarios,
+      },
+      {
+        heading: ['和稍后阅读、云端笔记有什么区别', 'How it differs from read-it-later apps and cloud notebooks', '跟稍後閱讀、雲端筆記有什麼不同'],
+        text: [
+          '稍后阅读工具主要帮你把文章存起来，云端笔记和写作工具通常从一张空白页开始。Foliarc 从原文出发，把收藏、精读、脑图摘录和 AI 查证放在一起。手头资料读过之后，可以沿着卡片核对原句，再理成自己的提纲。资料默认存在本地，一次买断。',
+          'Read-it-later apps give saved articles a home. Cloud notebooks and writing tools give you a blank page. Foliarc starts with the source text and puts saving, reading, mind map excerpts, and AI verification in the same workspace. Follow cards back to the passage, check the context, and turn what you read into your own outline. Your library stays local by default, with a one-time purchase.',
+          '稍後閱讀工具主要幫你存文章，雲端筆記和寫作工具通常從空白頁開始。Foliarc 從原文出發，收藏、細讀、整理心智圖和 AI 查證都在同一個地方。讀完後可以沿著卡片回原句確認脈絡，再整理成自己的大綱。資料預設存在裝置上，採一次買斷。',
+        ],
+      },
+      {
+        heading: ['阅读和导出格式', 'Reading and export formats', '閱讀與匯出格式'],
+        text: readingFormats,
       },
       {
         heading: ['平台、价格与数据', 'Platforms, pricing, and storage', '平台、價格與資料'],
@@ -75,9 +120,9 @@ export const pageCopy: Record<Page | '404', PageCopy> = {
     title: ['常见问题', 'Frequently asked questions', '常見問題'],
     chineseTitleDetail: { 'zh-CN': '阅读格式、AI 与首发预约', 'zh-TW': '閱讀格式、AI 與首發預約' },
     description: [
-      'Foliarc 能读哪些格式？离线时能做什么？这里解答 AI 查证、脑图导出、资料存储和首发买断的常见问题。',
-      'Answers about Foliarc’s reading and export formats, offline use, AI, local storage, pricing, and updates.',
-      'Foliarc 能讀哪些格式？離線時能做什麼？這裡整理了 AI 查證、心智圖匯出、資料儲存和首發買斷的常見問題。',
+      '了解 Foliarc 适合哪些人、和稍后阅读或云端笔记软件有什么区别，以及支持的格式、AI 查证和买断价格。',
+      'Learn who Foliarc is for, how it differs from read-it-later apps and cloud notebooks, and how offline reading, AI, and pricing work.',
+      '了解 Foliarc 適合哪些人、跟稍後閱讀或雲端筆記工具有什麼不同，以及支援的格式、AI 查證和買斷價格。',
     ],
   },
   about: {

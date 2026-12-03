@@ -18,10 +18,16 @@ export function EntityPage({ page, language }: Route) {
             <FaqList full />
           </section>
         )}
-        {copy.sections?.map(({ heading, text }) => (
-          <section key={heading[0]} className="mt-10 border-t border-line pt-7">
-            <h2 className="text-xl font-semibold tracking-tight">{localize(language, heading)}</h2>
-            <p className="mt-3 leading-[1.85] text-ink-2">{localize(language, text)}</p>
+        {copy.sections?.map((section) => (
+          <section key={section.heading[0]} className="mt-10 border-t border-line pt-7">
+            <h2 className="text-xl font-semibold tracking-tight">{localize(language, section.heading)}</h2>
+            {'items' in section ? (
+              <ul className="mt-3 list-disc space-y-2 ps-5 leading-[1.85] text-ink-2">
+                {section.items.map(item => <li key={item[0]}>{localize(language, item)}</li>)}
+              </ul>
+            ) : (
+              <p className="mt-3 leading-[1.85] text-ink-2">{localize(language, section.text)}</p>
+            )}
           </section>
         ))}
         {(page === 'about' || page === 'privacy') && (

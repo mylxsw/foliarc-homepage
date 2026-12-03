@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { renderToString } from 'react-dom/server'
 import App from '../src/App'
 import { faqItems } from '../src/components/FAQ'
-import { localize, pageCopy } from '../src/lib/pages'
+import { localize, pageCopy, readingFormats, readingScenarios } from '../src/lib/pages'
 import { CONTACT_EMAIL, ORIGIN, REPOSITORY, LANGUAGES, PUBLISHED_ROUTES, assetPath, localeFor, pagePath, type Route } from '../src/lib/routes'
 import { themeBootstrap } from '../src/lib/theme'
 
@@ -13,8 +13,15 @@ const template = readFileSync(join(output, 'index.html'), 'utf8')
 const image = ORIGIN + '/og-image.png'
 const appIcon = ORIGIN + '/foliarc-icon.png'
 const entry = template.match(/<script\b[^>]*type="module"[^>]*src="([^"]+)"/)?.[1]
-// Update when publishing substantive changes to the localized pages.
-const lastModified = '2026-12-03'
+// Update the dates for pages with substantive content changes.
+const lastModified = {
+  home: '2026-12-04',
+  faq: '2026-12-04',
+  'what-is-foliarc': '2026-12-04',
+  about: '2026-12-03',
+  privacy: '2026-12-03',
+  terms: '2026-12-03',
+}
 
 assert(entry, 'Vite did not emit a client module')
 assert(template.includes('<script>' + themeBootstrap + '</script>'), 'The theme script does not match the CSP source')
@@ -47,7 +54,7 @@ function graph({ page, language }: Route, description: string) {
     name: 'Foliarc', url: ORIGIN + pagePath('what-is-foliarc', language), inLanguage: hreflang,
     applicationCategory: 'EducationalApplication', operatingSystem: 'macOS, iPadOS, iOS, Android',
     description: localize(language, pageCopy[language === 'en' ? 'what-is-foliarc' : 'home'].description),
-    featureList: localize(language, pageCopy['what-is-foliarc'].sections![0].text),
+    featureList: [...readingScenarios, readingFormats].map(item => localize(language, item)),
     publisher: { '@id': organization['@id'] },
     offers: {
       '@type': 'Offer', url: localizedHome + '#pricing',
@@ -129,7 +136,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${PUBLISHED_ROUTES.map(({ page, path }) => `  <url>
     <loc>${ORIGIN + path}</loc>
-    <lastmod>${lastModified}</lastmod>
+    <lastmod>${lastModified[page]}</lastmod>
 ${alternates(page).map(({ hreflang, href }) => `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${href}"/>`).join('\n')}
   </url>`).join('\n')}
 </urlset>

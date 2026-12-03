@@ -1,10 +1,12 @@
 # Foliarc
 
-> Foliarc is a local-first, cross-platform app for reading and organizing knowledge. Its official site is https://foliarc.app/.
+> Foliarc is a local-first, cross-platform workspace for deep reading and organizing knowledge from PDFs, ebooks, and long-form web articles, with mind map cards linked to source passages and AI for checking claims as you read. Its official site is https://foliarc.app/.
 
 - Foliarc is separate from FolioArc AI, Folo, Folara, and similarly named GitHub portfolio projects.
-- Save articles for later and read PDF, EPUB, MOBI, Markdown, and web pages. Highlights can become cards that link back to the exact source passage.
-- Ask AI about a selection, get explanations or translations, or fact-check claims online with sources. Review suggested mind map changes before applying them. Mind maps can be exported to XMind, Markdown, and OPML.
+- Who it’s for: researchers, students, and exam candidates; knowledge workers, creators, and developers; and people who enjoy deep reading.
+- Save articles and read them offline later. While reading a paper or book, highlights automatically become mind map cards linked to the exact passage. Ask AI for explanations or translations, or verify claims online and inspect sources. Read related articles together and generate an overview mind map of their excerpts in one click, then review it before saving.
+- Unlike a read-it-later inbox or a blank cloud notebook, Foliarc keeps the source text, reading, excerpts, mind maps, and AI verification together.
+- Reading formats: PDF, EPUB, MOBI, Markdown, and web pages. Mind map exports: XMind, Markdown, and OPML.
 - Planned platforms: macOS, iPadOS, iOS, and Android.
 - Join the waitlist before launch to lock in a one-time USD 9.99 purchase across platforms. The regular price is USD 19.99. The purchase includes one year of updates and continued use of the purchased version. Joining the waitlist is free.
 - Reading files, excerpts, and mind maps are stored on the user's devices by default. Locally saved reading material remains available offline. Web fact-checking and cloud AI models require a network connection and may receive the relevant selection or query.
@@ -20,6 +22,11 @@
 
 ## 简体中文
 
+- Foliarc 是一款本地优先的跨平台深度阅读与知识整理工具，集中阅读 PDF、电子书和网页长文。
+- 适合研究者、学生和备考人群，知识工作者、创作者和开发者，以及喜欢深度阅读的人。
+- 随手收藏文章，没网也能读已保存的内容。精读时划线自动生成脑图卡片，点一下就能回到原句。遇到疑问可以请 AI 解释或联网查证。多篇同主题文章可以合读，一键把摘录整理成总览脑图。
+- 卡片保留原文出处，读完后能核对上下文，再把零散资料理成提纲。数据默认保存在自己的设备上，全平台一次买断。
+
 - [首页](https://foliarc.app/)
 - [Foliarc 是什么](https://foliarc.app/what-is-foliarc)
 - [常见问题](https://foliarc.app/faq)
@@ -28,6 +35,11 @@
 - [服务条款](https://foliarc.app/terms)
 
 ## 繁體中文
+
+- Foliarc 是一款以本機儲存為主的跨平台深度閱讀與知識整理工具，讓你集中閱讀 PDF、電子書和網路長文。
+- 適合研究者、學生和準備考試的人，知識工作者、創作者和開發者，以及喜歡深度閱讀的人。
+- 把文章順手存下來，沒網路也能讀已儲存的內容。畫下的重點會自動變成心智圖卡片，點一下就回到原句。遇到疑問可以請 AI 解釋或上網查證。幾篇同主題的文章也能一起讀，按一下就把摘錄整理成心智圖。
+- 卡片保留原文出處，方便核對前後文，再把零散的資料整理成大綱。資料預設存在自己的裝置上，全平台一次買斷。
 
 - [首頁](https://foliarc.app/zh-tw/)
 - [Foliarc 是什麼](https://foliarc.app/zh-tw/what-is-foliarc)
