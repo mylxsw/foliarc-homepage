@@ -46,13 +46,13 @@ function graph({ page, language }: Route, description: string) {
     '@type': 'SoftwareApplication', '@id': localizedHome + '#software',
     name: 'Foliarc', url: ORIGIN + pagePath('what-is-foliarc', language), inLanguage: hreflang,
     applicationCategory: 'EducationalApplication', operatingSystem: 'macOS, iPadOS, iOS, Android',
-    description: localize(language, pageCopy['what-is-foliarc'].description),
+    description: localize(language, pageCopy[language === 'en' ? 'what-is-foliarc' : 'home'].description),
     featureList: localize(language, pageCopy['what-is-foliarc'].sections![0].text),
     publisher: { '@id': organization['@id'] },
     offers: {
       '@type': 'Offer', url: localizedHome + '#pricing',
       price: '9.99', priceCurrency: 'USD',
-      name: localize(language, ['早鸟买断价', 'Early-bird one-time price', '早鳥買斷價']),
+      name: localize(language, ['首发买断价', 'Early-bird one-time price', '買斷首發價']),
       priceSpecification: {
         '@type': 'UnitPriceSpecification', price: '19.99', priceCurrency: 'USD',
         priceType: 'https://schema.org/StrikethroughPrice',
@@ -78,7 +78,9 @@ function graph({ page, language }: Route, description: string) {
 function renderHead(route: Route) {
   const { page, language } = route
   const copy = pageCopy[page]
-  const title = localize(language, copy.title) + (page === 'home' || page === 'about' ? '' : ' · Foliarc')
+  const titleDetail = language === 'en' ? undefined : copy.chineseTitleDetail?.[language]
+  const brandSuffix = page === 'home' || page === 'about' ? '' : ' · Foliarc'
+  const title = localize(language, copy.title) + (titleDetail ? ` · ${titleDetail}` : '') + brandSuffix
   const description = localize(language, copy.description)
   const meta = (attribute: 'name' | 'property', key: string, value: string) =>
     `<meta ${attribute}="${key}" content="${escape(value)}" />`

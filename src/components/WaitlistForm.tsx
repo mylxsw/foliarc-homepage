@@ -45,13 +45,13 @@ export function WaitlistForm({ id, cta, className = '' }: Props) {
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-x-3 gap-y-1 max-[420px]:flex-col max-[420px]:items-start">
-              <b className="text-base leading-snug">{t(status === 'already_joined' ? '你已在早鸟队列中' : '已加入早鸟队列')}</b>
+              <b className="text-base leading-snug">{t(status === 'already_joined' ? '你已预约首发价' : '预约成功！')}</b>
               <span className="flex-none rounded-full bg-positive/15 px-2.5 py-0.5 text-[12.5px] font-semibold whitespace-nowrap text-positive">
                 $9.99 {t('已锁定')}
               </span>
             </div>
             <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[13.5px] text-ink-2">
-              <span className="flex-none">{t('上线时通知')}</span>
+              <span className="flex-none">{t('上线时会发邮件到')}</span>
               <Mail className="size-3.5 flex-none text-ink-3" aria-hidden />
               <span title={email} className="min-w-0 truncate font-semibold text-ink">{email}</span>
             </div>
@@ -77,7 +77,7 @@ export function WaitlistForm({ id, cta, className = '' }: Props) {
           name="email"
           inputMode="email"
           autoComplete="email"
-          placeholder={t('你的邮箱地址')}
+          placeholder={t('输入你的邮箱')}
           aria-label={t('邮箱地址')}
           aria-invalid={!!error}
           aria-describedby={error ? errorId : undefined}
@@ -99,8 +99,8 @@ export function WaitlistForm({ id, cta, className = '' }: Props) {
           onChange={(e) => setHoneypot(e.target.value)}
           className="absolute -left-[9999px] h-px w-px opacity-0"
         />
-        <button type="submit" disabled={busy} className="btn-primary h-11 px-5 text-[15px] max-[420px]:px-4">
-          {busy ? <LoaderCircle className="size-4 animate-spin" aria-label={t('提交中')} /> : (cta ?? t('加入早鸟队列'))}
+        <button type="submit" disabled={busy} className="btn-primary h-11 px-5 text-[15px] max-[420px]:px-3 max-[420px]:text-sm">
+          {busy ? <LoaderCircle className="size-4 animate-spin" aria-label={t('正在预约…')} /> : (cta ?? t('预约 $9.99 首发价'))}
         </button>
       </form>
       <div ref={challenge} className="flex justify-center" />

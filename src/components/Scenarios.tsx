@@ -4,21 +4,19 @@ import { ScaledMock } from './ScaledMock'
 import { ShareSheetMock, SourceJumpMock, OrganizeMiniMock } from './mocks/SceneMocks'
 
 const SCENES = [
-  { bg: 'scene-peach', title: '随手存，有空读', text: '刷到的长文一键存下，离线也能读完。', Mock: ShareSheetMock },
-  { bg: 'scene-sage', title: '划过的线不丢出处', text: '读书读论文，点卡片就回到那一句。', Mock: SourceJumpMock },
-  { bg: 'scene-sky', title: '摘录一键成脑图', text: '写作、备考前，零散摘录自动理成结构。', Mock: OrganizeMiniMock },
+  { bg: 'scene-peach', title: '好文章收藏了一堆，却再也没打开过', text: '微信、网页随手存进来，通勤离线也能静心读完。', Mock: ShareSheetMock },
+  { bg: 'scene-sage', title: '划了一堆重点，回头根本忘了上下文', text: '书和论文里的每条摘录，点一下直接跳回原文那一句。', Mock: SourceJumpMock },
+  { bg: 'scene-sky', title: '写东西、备考前，对着零散笔记无从下手', text: '几十条碎片摘录，一键理出清晰的思维导图。', Mock: OrganizeMiniMock },
 ] as const
 
 export function Scenarios() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   return (
     <section id="scenes" className="pt-[168px] max-sm:pt-28">
       <div className="wrap">
         <Reveal className="text-center">
           <h2 className="h2">
-            {t('它会出现在')}
-            <br className="sm:hidden" />
-            {t('你一天里的这些时刻')}
+            {language === 'en' ? <>For the moments <br className="sm:hidden" />you make time to read</> : t('你是不是也经常这样？')}
           </h2>
         </Reveal>
         <div className="mt-[52px] grid grid-cols-3 gap-5 max-lg:grid-cols-1 max-lg:mx-auto max-lg:max-w-[440px] max-sm:mt-9">

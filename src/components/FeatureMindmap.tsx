@@ -16,16 +16,16 @@ export function FeatureMindmap() {
       <FeatureHead
         title={
           <>
-            {t('零散摘录，')}
+            {t('碎片笔记太乱？')}
             <br />
-            {t('一键理成脑图')}
+            {t('让 AI 帮你理成脑图')}
           </>
         }
         lead={
           <>
-            {t('AI 先给出整理方案，逐条可改，')}
+            {t('自动归类生成结构，')}
             <br className="sm:hidden" />
-            {t('满意了再应用。')}
+            {t('觉得哪里不对随时微调，满意了再落盘。')}
           </>
         }
       />

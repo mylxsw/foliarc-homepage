@@ -1,46 +1,63 @@
 import type { Language, Page } from './routes'
 
 type Localized = readonly [simplified: string, english: string, traditional: string]
+type ChineseLanguage = Exclude<Language, 'en'>
 type Section = { heading: Localized; text: Localized }
-type PageCopy = { label: Localized; title: Localized; description: Localized; sections?: Section[] }
+type PageCopy = {
+  label: Localized
+  title: Localized
+  description: Localized
+  chineseTitleDetail?: Record<ChineseLanguage, string>
+  sections?: Section[]
+}
 
 export function localize(language: Language, copy: Localized) {
   return copy[language === 'zh-CN' ? 0 : language === 'en' ? 1 : 2]
 }
 
+export const chineseHero = {
+  'zh-CN': ['读过的书和文章，', '不再划完就忘'],
+  'zh-TW': ['讀過的書和文章，', '畫過的重點也記得住'],
+} as const
+
 export const pageCopy: Record<Page | '404', PageCopy> = {
   home: {
     label: ['首页', 'Home', '首頁'],
-    title: ['Foliarc · 把读过的每一句，长成自己的知识结构', 'Foliarc · Turn what you read into knowledge', 'Foliarc · 把讀過的每一句，長成自己的知識脈絡'],
+    title: [
+      chineseHero['zh-CN'].join('') + ' · Foliarc',
+      'Foliarc · Turn what you read into knowledge',
+      chineseHero['zh-TW'].join('') + ' · Foliarc',
+    ],
     description: [
-      'Foliarc 把稍后读、PDF 与电子书阅读、划线摘录、AI 助手和思维导图放进同一个工作区。加入早鸟队列，锁定 $9.99 全平台买断价。',
+      '集阅读、划线脑图与 AI 查证于一体。每一条摘录都能跳回原句，真正用得上。',
       'Save articles, read PDFs and ebooks, and turn highlights into mind maps. Ask AI as you read. Join the waitlist to lock in $9.99 across all platforms.',
-      '在同一個工作區收存文章、閱讀 PDF 和電子書、畫線摘錄、詢問 AI，還能整理成心智圖。加入早鳥候補，鎖定 $9.99 全平台買斷價。',
+      '在同一個地方讀文章、畫重點、整理心智圖，遇到疑問就問 AI。每則摘錄都能點回原句，寫作或複習時找得到。',
     ],
   },
   'what-is-foliarc': {
     label: ['Foliarc 是什么', 'What is Foliarc', 'Foliarc 是什麼'],
     title: ['Foliarc 是什么？', 'What is Foliarc?', 'Foliarc 是什麼？'],
+    chineseTitleDetail: { 'zh-CN': '跨平台阅读与知识整理', 'zh-TW': '跨平台閱讀與知識整理' },
     description: [
-      'Foliarc 是一款本地优先的跨平台阅读与知识整理应用。把稍后读、划线卡片、AI 查证和思维导图放进同一个工作区。',
+      'Foliarc 是一款跨平台阅读与知识整理应用。把文章存起来慢慢读，划线做卡片，遇到疑问用 AI 查证，再把摘录整理成思维导图。资料默认保存在本地。',
       'Foliarc is a local-first, cross-platform app for reading and organizing knowledge. Save articles, link highlights to sources, ask AI, and build mind maps.',
-      'Foliarc 是一款本機優先的跨平台閱讀與知識整理應用程式。在同一個工作區收存文章、畫線做卡片、詢問 AI 並整理心智圖。',
+      'Foliarc 是一款跨平台閱讀與知識整理 App。把文章存下來慢慢讀，畫重點做成卡片，遇到疑問用 AI 查證，再把摘錄整理成心智圖。資料預設存在自己的裝置上。',
     ],
     sections: [
       {
-        heading: ['从稍后读到知识结构', 'From reading list to mind map', '從稍後閱讀到心智圖'],
+        heading: ['从收藏文章到整理脑图', 'From reading list to mind map', '從存文章到整理心智圖'],
         text: [
-          '先保存网页，有空再读。Foliarc 支持 PDF、EPUB、MOBI、Markdown 和网页。把划线变成卡片，点卡片即可回到原文。读到疑问时，可以选中段落问 AI，或联网查证并查看来源。最后让 AI 提议如何把摘录整理为脑图，逐条检查后再应用。脑图可导出为 XMind、Markdown 或 OPML。',
+          '先把网页存起来，有空再读。PDF、EPUB、MOBI、Markdown 和网页都能在 Foliarc 里打开。划线会生成卡片，点一下就能跳回原句。遇到疑问，选中段落问 AI，也能联网查证、查看出处。读完后，可以让 AI 把摘录整理成脑图，确认后再保存。脑图支持导出为 XMind、Markdown 或 OPML。',
           'Save web articles for later and read PDFs, EPUB, MOBI, Markdown, and web pages in one workspace. Turn highlights into cards that link to the original passage. Ask AI about a selection or check a claim online with sources. Review the proposed mind map before applying it, then export it as XMind, Markdown, or OPML.',
-          '先把網頁存下來，有空再讀。Foliarc 支援 PDF、EPUB、MOBI、Markdown 和網頁。畫線能做成卡片，點一下就回到原文。遇到疑問時，可選取段落詢問 AI，或上網查證並查看來源。讓 AI 提出心智圖整理方案，逐張檢查後再套用。心智圖可匯出為 XMind、Markdown 或 OPML。',
+          '先把網頁存下來，有空再讀。PDF、EPUB、MOBI、Markdown 和網頁都能在 Foliarc 開啟。畫過的重點會變成卡片，一點就能回到原句。遇到疑問，選取段落就能問 AI，也可以上網查證、查看出處。讀完後，可以請 AI 把摘錄整理成心智圖，確認後再儲存。心智圖可匯出為 XMind、Markdown 或 OPML。',
         ],
       },
       {
         heading: ['平台、价格与数据', 'Platforms, pricing, and storage', '平台、價格與資料'],
         text: [
-          '计划支持 macOS、iPadOS、iOS 和 Android。本地优先，阅读资料和笔记保存在你自己的设备上。上线前加入等待名单可锁定 $9.99 USD 全平台买断价，原价为 $19.99 USD。一次购买含 1 年免费更新，之后已购版本仍可继续使用。',
+          'Foliarc 计划支持 macOS、iPadOS、iOS 和 Android。阅读资料和笔记默认存在自己的设备上。上线前预约可锁定 9.99 美元的全平台首发买断价，原价为 19.99 美元。购买含 1 年免费更新，到期后仍可继续使用已购版本。',
           'Foliarc is planned for macOS, iPadOS, iOS, and Android. Your library and notes live on your devices. Join before launch to lock in a one-time price of $9.99 USD across all platforms (regularly $19.99 USD). The purchase includes a year of updates and continued access to the version you own.',
-          '計畫支援 macOS、iPadOS、iOS 和 Android。閱讀資料與筆記以本機儲存為優先。推出前加入候補名單，可鎖定 $9.99 美元全平台買斷價，原價為 $19.99 美元。買斷包含一年免費更新，之後仍可使用已購版本。',
+          'Foliarc 預計支援 macOS、iPadOS、iOS 和 Android。閱讀資料和筆記預設存在自己的裝置上。上線前預約可鎖定 9.99 美元的全平台買斷首發價，原價為 19.99 美元。買斷包含一年免費更新，期滿後仍可繼續使用已購版本。',
         ],
       },
       {
@@ -56,31 +73,33 @@ export const pageCopy: Record<Page | '404', PageCopy> = {
   faq: {
     label: ['常见问题', 'FAQ', '常見問題'],
     title: ['常见问题', 'Frequently asked questions', '常見問題'],
+    chineseTitleDetail: { 'zh-CN': '阅读格式、AI 与首发预约', 'zh-TW': '閱讀格式、AI 與首發預約' },
     description: [
-      '了解 Foliarc 的阅读和导出格式、AI 与离线功能、数据存储、早鸟买断及更新政策。',
+      'Foliarc 能读哪些格式？离线时能做什么？这里解答 AI 查证、脑图导出、资料存储和首发买断的常见问题。',
       'Answers about Foliarc’s reading and export formats, offline use, AI, local storage, pricing, and updates.',
-      '了解 Foliarc 的閱讀與匯出格式、離線使用、AI 功能、資料儲存、早鳥買斷與更新方式。',
+      'Foliarc 能讀哪些格式？離線時能做什麼？這裡整理了 AI 查證、心智圖匯出、資料儲存和首發買斷的常見問題。',
     ],
   },
   about: {
     label: ['关于', 'About', '關於'],
     title: ['关于 Foliarc', 'About Foliarc', '關於 Foliarc'],
+    chineseTitleDetail: { 'zh-CN': '让读过的内容用得上', 'zh-TW': '讓讀過的內容派上用場' },
     description: [
-      'Foliarc 相信阅读也是整理知识的过程。了解为什么我们选择本地优先与一次买断，以及如何反馈。',
+      '我们做 Foliarc，是为了让你读过的内容还能用在写作和学习里。资料默认保存在自己的设备上，一次买断就能长期用。',
       'Learn why Foliarc brings reading and knowledge-building together, keeps your library local, and charges once. Find the official feedback channel.',
-      'Foliarc 相信閱讀也是整理知識的過程。了解我們為何選擇本機優先與一次買斷，以及如何提供回饋。',
+      '我們做 Foliarc，是希望讀過的內容能在寫作或學習時派上用場。資料預設留在自己的裝置上，買斷後就能長期使用。',
     ],
     sections: [
       {
         heading: ['让读过的东西能再用上', 'Make what you read useful again', '讓讀過的內容再次派上用場'],
         text: [
-          '我们把阅读、划线、笔记和脑图放在同一个工作区。摘录保留出处，日后可以重新找到，再用在写作、学习或思考里。',
+          '读书时随手划下的句子，写东西时往往用得着。Foliarc 把阅读、摘录、笔记和脑图放在一起，每条摘录都保留出处，想用时能找到原文。',
           'Reading, highlights, notes, and mind maps belong in one workspace. Keep the source attached to every excerpt so you can find and use it when you write, study, or think through a problem.',
-          '我們把閱讀、畫線、筆記和心智圖放進同一個工作區。摘錄保留來源，日後寫作、學習或思考時，都能找回來使用。',
+          '讀到值得記下的句子，寫作或複習時常會再用到。Foliarc 把閱讀、摘錄、筆記和心智圖放在一起，每則摘錄都保留出處，需要時就能找到原文。',
         ],
       },
       {
-        heading: ['本地优先，一次购买', 'Local first, pay once', '本機優先，一次買斷'],
+        heading: ['资料留在本地，一次买断', 'Local first, pay once', '資料留在裝置上，一次買斷'],
         text: [
           '资料保存在自己的设备上。Foliarc 采用买断制，购买后可以长期使用已购版本。',
           'Your library stays on your devices. A one-time purchase lets you keep using the version you bought.',
@@ -92,18 +111,19 @@ export const pageCopy: Record<Page | '404', PageCopy> = {
   privacy: {
     label: ['隐私政策', 'Privacy', '隱私權政策'],
     title: ['隐私政策', 'Privacy policy', '隱私權政策'],
+    chineseTitleDetail: { 'zh-CN': '预约信息与本地阅读资料', 'zh-TW': '預約與閱讀資料如何處理' },
     description: [
-      '了解 Foliarc 等待名单收集哪些信息，以及应用如何处理本地阅读资料和 AI 请求。',
+      '了解 Foliarc 首发预约会收集哪些信息，以及阅读资料保存在哪里、使用 AI 时会发送哪些内容。',
       'How Foliarc uses waitlist information and handles local reading data and optional AI requests.',
-      '了解 Foliarc 候補名單收集哪些資訊，以及應用程式如何處理本機閱讀資料與 AI 請求。',
+      '了解 Foliarc 首發預約會蒐集哪些資料、閱讀資料存在哪裡，以及使用 AI 時可能傳送哪些內容。',
     ],
     sections: [
       {
-        heading: ['早鸟等待名单', 'Early-bird waitlist', '早鳥候補名單'],
+        heading: ['首发预约资料', 'Early-bird waitlist', '首發預約資料'],
         text: [
-          '加入时，我们会记录你的邮箱、页面语言、引荐页面和活动来源（如有）、国家或地区、浏览器标识及提交时间。这些信息仅用于管理等待名单、去重和发送产品上线通知。我们不出售这些信息，也不向第三方分享供其独立使用。网站和等待名单数据由 Cloudflare 托管。',
+          '预约时，我们会记录你的邮箱、页面语言、来源页面和活动标记（如有）、国家或地区、浏览器标识及提交时间。这些信息仅用于管理预约、避免重复登记和发送上线通知。我们不会出售这些信息，也不会提供给第三方供其自行使用。网站和预约资料由 Cloudflare 托管。',
           'When you join, we record your email, page language, referrer and campaign tags if present, country or region, browser identifier, and signup time. We use these details only to manage and deduplicate the waitlist and send the product launch notice. We do not sell them or share them for use by other parties. Cloudflare hosts the website and waitlist.',
-          '加入時，我們會記錄電子郵件地址、網頁語言、來源頁面與活動標記（若有）、國家或地區、瀏覽器識別資訊及提交時間。這些資訊僅用於管理候補名單、合併重複登記與發送推出通知。我們不出售資訊，也不分享給第三方供其自行使用。網站與候補名單由 Cloudflare 託管。',
+          '預約時，我們會記錄你的電子郵件地址、網頁語言、來源頁面與活動標記（如有）、國家或地區、瀏覽器識別資訊及送出時間。這些資料只用於管理預約、避免重複登記和寄送上線通知。我們不會出售資料，也不會提供給第三方供其自行使用。網站和預約資料由 Cloudflare 代管。',
         ],
       },
       {
@@ -127,26 +147,27 @@ export const pageCopy: Record<Page | '404', PageCopy> = {
   terms: {
     label: ['服务条款', 'Terms', '服務條款'],
     title: ['服务条款', 'Terms of service', '服務條款'],
+    chineseTitleDetail: { 'zh-CN': '首发预约、买断与更新', 'zh-TW': '首發預約、買斷與更新' },
     description: [
-      'Foliarc 早鸟等待名单、$9.99 USD 全平台买断价以及 1 年免费更新和长期使用规则。',
+      'Foliarc 首发预约、9.99 美元全平台买断价，以及购买后 1 年免费更新和继续使用的规则。',
       'Foliarc’s waitlist terms, $9.99 USD early-bird price across platforms, one year of updates, and continued access.',
-      'Foliarc 早鳥候補名單、$9.99 美元全平台買斷價、一年免費更新與後續使用規則。',
+      'Foliarc 首發預約、9.99 美元全平台買斷價，以及購買後一年免費更新與繼續使用的規則。',
     ],
     sections: [
       {
-        heading: ['等待名单与早鸟价', 'Waitlist and early-bird price', '候補名單與早鳥價'],
+        heading: ['首发预约与价格', 'Waitlist and early-bird price', '首發預約與價格'],
         text: [
-          '加入等待名单无需付费，也不会自动下单。上线前加入可锁定 $9.99 USD 全平台买断价，常规价格为 $19.99 USD。我们将在产品上线时通过你提交的邮箱发送购买信息。',
+          '预约免费，提交后不会自动下单。上线前预约，可锁定 9.99 美元的全平台首发买断价，原价为 19.99 美元。产品上线时，我们会把购买信息发到你留下的邮箱。',
           'Joining the waitlist is free and does not place an order. Join before launch to lock in the one-time $9.99 USD price across all supported platforms. The regular price is $19.99 USD. We’ll send purchase details to your signup email at launch.',
-          '加入候補名單免費，也不會自動下單。推出前加入可鎖定 $9.99 美元全平台買斷價，原價為 $19.99 美元。推出時，我們會將購買資訊寄到你登記的電子郵件地址。',
+          '預約免費，送出後不會自動下單。上線前預約，可鎖定 9.99 美元的全平台買斷首發價，原價為 19.99 美元。產品上線時，我們會把購買資訊寄到你登記的信箱。',
         ],
       },
       {
         heading: ['更新与继续使用', 'Updates and continued use', '更新與後續使用'],
         text: [
-          '从购买日起包含 1 年免费更新。免费更新期结束后，已购买版本和在该期间获得的更新版本仍可继续使用，无需续费。',
+          '从购买当天起，1 年内可免费更新。到期后，已购版本和这一年内获得的更新版本都可以继续使用，无需续费。',
           'Your purchase includes one year of updates from the purchase date. You can keep using the version you purchased and any updates you received during that year without renewing.',
-          '自購買日起包含一年免費更新。期限結束後，仍可繼續使用已購版本及該期間取得的更新版本，無須續費。',
+          '從購買當天起，一年內可免費更新。期滿後，買下的版本和這一年內取得的更新都能繼續使用，無須續費。',
         ],
       },
     ],

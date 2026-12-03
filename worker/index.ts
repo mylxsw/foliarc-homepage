@@ -31,8 +31,8 @@ const MAX_BODY_BYTES = 4 * 1024
 const MAX_FIELD = 256
 
 export const MESSAGES = {
-  joined: '已加入早鸟队列，已为你锁定 $9.99 全平台买断价。上线时邮件通知你。',
-  already: '已在早鸟队列中，已锁定 $9.99 早鸟价。',
+  joined: '预约成功！已为你锁定 $9.99 全平台首发买断价，上线时会发邮件通知你。',
+  already: '这个邮箱已预约，$9.99 首发买断价已为你保留。',
   invalid: '请输入有效的邮箱地址',
   disposable: '请使用常用邮箱，暂不支持一次性临时邮箱。',
   limited: '请求过于频繁，请稍后再试。',
@@ -40,7 +40,7 @@ export const MESSAGES = {
   captchaFailed: '验证未通过，请重试。',
   captchaUnavailable: '暂时无法加载验证，请稍后再试。',
   badRequest: '请求格式不正确',
-  noDb: '早鸟队列暂时不可用，请稍后再试。',
+  noDb: '暂时无法预约，请稍后再试。',
   server: '服务暂时繁忙，请稍后再试。',
 } as const
 

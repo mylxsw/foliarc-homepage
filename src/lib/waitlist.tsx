@@ -6,14 +6,14 @@ import { isValidEmail, normalizeEmail } from '../../worker/email'
 export type WaitlistStatus = 'idle' | 'submitting' | 'joined' | 'already_joined'
 
 const errors = {
-  invalid_email: '请输入有效的邮箱地址',
-  bad_request: '请求格式不正确',
-  disposable_email: '请使用常用邮箱，暂不支持一次性临时邮箱。',
+  invalid_email: '请检查邮箱地址是否填对。',
+  bad_request: '提交失败，请再试一次。',
+  disposable_email: '请用常用邮箱，临时邮箱无法预约。',
   rate_limited: '请求过于频繁，请稍后再试。',
-  captcha_required: '请先完成人机验证。',
+  captcha_required: '请先完成验证，再提交预约。',
   captcha_failed: '验证未通过，请重试。',
   captcha_unavailable: '暂时无法加载验证，请稍后再试。',
-  storage_unavailable: '早鸟队列暂时不可用，请稍后再试。',
+  storage_unavailable: '暂时无法预约，请稍后再试。',
   server_error: '服务暂时繁忙，请稍后再试。',
   network_error: '网络连接失败，请稍后再试。',
 } as const

@@ -11,16 +11,16 @@ export function FeatureReading() {
       <FeatureHead
         title={
           <>
-            {t('划过的每一句，')}
+            {t('所有资料一处读，')}
             <br />
-            {t('都能一步回到原文')}
+            {t('划线直接变卡片')}
           </>
         }
         lead={
           <>
-            {t('PDF、电子书、网页一起读，')}
+            {t('PDF、电子书、网页不用来回切；')}
             <br className="sm:hidden" />
-            {t('划线即卡片，点卡片跳回原句。')}
+            {t('每张卡片都锚定原句，随时回看上下文。')}
           </>
         }
       />

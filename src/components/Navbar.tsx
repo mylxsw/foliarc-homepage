@@ -94,7 +94,7 @@ export function Navbar({ page }: { page: Page | '404' }) {
             }}
             className="btn-primary h-9 px-3 text-sm sm:px-4"
           >
-            {t('加入早鸟队列')}
+            {t('预约首发价')}
           </a>
           <button
             id="mobile-menu-toggle"

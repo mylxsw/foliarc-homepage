@@ -113,7 +113,7 @@ Body (JSON or form-encoded):
 | status | body |
 | --- | --- |
 | `201` | `{ ok: true, status: "joined", message }` |
-| `200` | `{ ok: true, status: "already_joined", message: "已在早鸟队列中，已锁定 $9.99 早鸟价。" }`. A repeat email is not an error and reveals nothing about the earlier sign-up |
+| `200` | `{ ok: true, status: "already_joined", message: "这个邮箱已预约，$9.99 首发买断价已为你保留。" }`. A repeat email is not an error and reveals nothing about the earlier sign-up |
 | `422` | `{ ok: false, error: "invalid_email" }` |
 | `400` | `{ ok: false, error: "bad_request" }` (malformed or > 4 KB body) |
 | `400` | `{ ok: false, error: "disposable_email" }` or `{ ok: false, error: "captcha_required" }` |

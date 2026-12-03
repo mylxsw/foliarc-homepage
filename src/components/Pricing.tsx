@@ -22,7 +22,7 @@ export function Pricing() {
     <section id="pricing" className="pt-[168px] max-sm:pt-28">
       <div className="wrap">
         <Reveal className="text-center">
-          <h2 className="h2">{t('一次买断，全平台可用')}</h2>
+          <h2 className="h2">{t('不搞订阅，一次买断全平台')}</h2>
         </Reveal>
         <div className="mt-[52px] grid grid-cols-[1.05fr_1fr] gap-5 max-lg:grid-cols-1 max-sm:mt-9">
           <Reveal className="rounded-[26px] bg-card p-10 shadow-[0_0_0_1.5px_rgba(212,87,44,.35),0_24px_60px_-30px_rgba(120,60,20,.35)] max-sm:p-6">
@@ -32,7 +32,7 @@ export function Pricing() {
               </span>
               <s className="text-[22px] text-ink-3">$19.99</s>
             </div>
-            <div className="mt-3 text-[15px] font-semibold text-brand-ink">{t('上线前加入队列锁定')}</div>
+            <div className="mt-3 text-[15px] font-semibold text-brand-ink">{t('上线前预约，锁定首发价')}</div>
             <ul className="mt-7 grid gap-3.5 text-[15.5px]">
               {[<>{t('全平台通用：')}macOS / iPad / iPhone / Android</>, ...INCLUDED.map(t)].map((item, i) => (
                 <li key={i} className="flex gap-3">
@@ -41,7 +41,7 @@ export function Pricing() {
                 </li>
               ))}
             </ul>
-            <WaitlistForm id="join-pricing" cta={t('锁定 $9.99')} className="mt-9" />
+            <WaitlistForm id="join-pricing" cta={t('锁定 $9.99 首发价')} className="mt-9" />
           </Reveal>
           <Reveal className="overflow-hidden rounded-[26px] price-compare p-10 text-white max-sm:p-6">
             <table className="h-full w-full border-collapse text-left text-[15px] max-sm:text-[14px]">

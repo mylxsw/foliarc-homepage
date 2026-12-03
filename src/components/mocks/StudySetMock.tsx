@@ -68,7 +68,7 @@ export function InboxRow({ a, compact }: { a: Article; compact?: boolean }) {
   )
 }
 
-/** Feature 4: library → inbox, three articles selected → 合成学习集 sheet. */
+/** Feature 4: Create a reading topic from three articles in the inbox. */
 export function StudySetMock() {
   const { t } = usePreferences()
   const picked = ARTICLES.filter((a) => a.sel)
@@ -90,7 +90,7 @@ export function StudySetMock() {
             [House, t('主页')],
             [Inbox, t('收件箱'), 6, true],
             [Files, t('资料库'), 48],
-            [LayoutGrid, t('全部学习集'), 5],
+            [LayoutGrid, t('全部专题'), 5],
             [Star, t('已收藏'), 2],
             [BookA, t('生词本'), 18],
           ] as const
@@ -157,7 +157,7 @@ export function StudySetMock() {
               <b className="mr-1.5 text-[13px]">{picked.length}{t('篇')}</b>
               <span className="k-btn primary">
                 <I icon={Merge} s={15} />
-                {t('合成学习集')}
+                {t('创建阅读专题')}
               </span>
               <span className="k-btn">
                 <I icon={FolderInput} s={15} />
@@ -191,10 +191,10 @@ function MergeSheet({ picked }: { picked: Article[] }) {
         <span className="tile">
           <I icon={Merge} s={16} />
         </span>
-        {t('合成学习集')}
+        {t('创建阅读专题')}
       </div>
       <div className="mt-5 mb-1.5 text-[11px] font-semibold" style={{ color: 'var(--k-label-2)' }}>
-        {t('学习集名称（可选）')}
+        {t('专题名称（选填）')}
       </div>
       <div className="k-field">{t('Agent 记忆与检索')}</div>
       <div className="mt-3 rounded-[12px] p-1" style={{ background: 'var(--k-qfill)' }}>
