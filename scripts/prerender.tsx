@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server'
 import App from '../src/App'
 import { faqItems } from '../src/components/FAQ'
 import { localize, pageCopy } from '../src/lib/pages'
-import { ORIGIN, REPOSITORY, LANGUAGES, PUBLISHED_ROUTES, assetPath, localeFor, pagePath, type Route } from '../src/lib/routes'
+import { CONTACT_EMAIL, ORIGIN, REPOSITORY, LANGUAGES, PUBLISHED_ROUTES, assetPath, localeFor, pagePath, type Route } from '../src/lib/routes'
 import { themeBootstrap } from '../src/lib/theme'
 
 const output = 'dist/client'
@@ -36,7 +36,7 @@ function graph({ page, language }: Route, description: string) {
   const localizedHome = ORIGIN + pagePath('home', language)
   const organization = {
     '@type': 'Organization', '@id': ORIGIN + '/#organization',
-    name: 'Foliarc', url: ORIGIN, logo: appIcon, sameAs: [REPOSITORY],
+    name: 'Foliarc', url: ORIGIN, logo: appIcon, email: CONTACT_EMAIL, sameAs: [REPOSITORY],
   }
   const site = {
     '@type': 'WebSite', '@id': ORIGIN + '/#website', name: 'Foliarc', url: ORIGIN + '/',

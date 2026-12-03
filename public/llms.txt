@@ -40,3 +40,4 @@
 
 - [Website repository and issues](https://github.com/mylxsw/foliarc-homepage)
 - [XML sitemap](https://foliarc.app/sitemap.xml)
+- [Contact: hello@foliarc.app](mailto:hello@foliarc.app)

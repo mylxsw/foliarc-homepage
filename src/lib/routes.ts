@@ -1,5 +1,6 @@
 export const ORIGIN = 'https://foliarc.app'
 export const REPOSITORY = 'https://github.com/mylxsw/foliarc-homepage'
+export const CONTACT_EMAIL = 'hello@foliarc.app'
 
 export const LANGUAGES = [
   { code: 'zh-CN', name: '简体中文', prefix: '', hreflang: 'zh-Hans', ogLocale: 'zh_CN' },
