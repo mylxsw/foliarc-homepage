@@ -1,0 +1,42 @@
+# Foliarc
+
+> Foliarc is a local-first, cross-platform app for reading and organizing knowledge. Its official site is https://foliarc.app/.
+
+- Foliarc is separate from FolioArc AI, Folo, Folara, and similarly named GitHub portfolio projects.
+- Save articles for later and read PDF, EPUB, MOBI, Markdown, and web pages. Highlights can become cards that link back to the exact source passage.
+- Ask AI about a selection, get explanations or translations, or fact-check claims online with sources. Review suggested mind map changes before applying them. Mind maps can be exported to XMind, Markdown, and OPML.
+- Planned platforms: macOS, iPadOS, iOS, and Android.
+- Join the waitlist before launch to lock in a one-time USD 9.99 purchase across platforms. The regular price is USD 19.99. The purchase includes one year of updates and continued use of the purchased version. Joining the waitlist is free.
+- Reading files, excerpts, and mind maps are stored on the user's devices by default. Locally saved reading material remains available offline. Web fact-checking and cloud AI models require a network connection and may receive the relevant selection or query.
+
+## English
+
+- [Home](https://foliarc.app/en/)
+- [What is Foliarc?](https://foliarc.app/en/what-is-foliarc)
+- [FAQ](https://foliarc.app/en/faq)
+- [About](https://foliarc.app/en/about)
+- [Privacy policy](https://foliarc.app/en/privacy)
+- [Terms of service](https://foliarc.app/en/terms)
+
+## 简体中文
+
+- [首页](https://foliarc.app/)
+- [Foliarc 是什么](https://foliarc.app/what-is-foliarc)
+- [常见问题](https://foliarc.app/faq)
+- [关于](https://foliarc.app/about)
+- [隐私政策](https://foliarc.app/privacy)
+- [服务条款](https://foliarc.app/terms)
+
+## 繁體中文
+
+- [首頁](https://foliarc.app/zh-tw/)
+- [Foliarc 是什麼](https://foliarc.app/zh-tw/what-is-foliarc)
+- [常見問題](https://foliarc.app/zh-tw/faq)
+- [關於](https://foliarc.app/zh-tw/about)
+- [隱私權政策](https://foliarc.app/zh-tw/privacy)
+- [服務條款](https://foliarc.app/zh-tw/terms)
+
+## Official links
+
+- [Website repository and issues](https://github.com/mylxsw/foliarc-homepage)
+- [XML sitemap](https://foliarc.app/sitemap.xml)

@@ -7,16 +7,16 @@ import { WorkspaceMock } from './mocks/WorkspaceMock'
 const STEP_MS = [1400, 1300, 2000, 2200, 2600]
 
 function useDemoStep() {
-  const still = new URLSearchParams(location.search).has('still')
-  const [step, setStep] = useState(still ? 4 : 0)
+  const [step, setStep] = useState(4)
   useEffect(() => {
+    const still = new URLSearchParams(location.search).has('still')
     if (still || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setStep(4)
       return
     }
     const t = window.setTimeout(() => setStep((s) => (s + 1) % 5), STEP_MS[step])
     return () => window.clearTimeout(t)
-  }, [step, still])
+  }, [step])
   return step
 }
 

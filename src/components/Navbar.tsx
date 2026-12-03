@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronDown, Languages, Menu, Moon, Sun, X } from 'lucide-react'
-import { LANGUAGES, usePreferences, type Language } from '../lib/preferences'
+import { usePreferences } from '../lib/preferences'
+import { LANGUAGES, pagePath, type Page } from '../lib/routes'
 import { focusHeroForm } from '../lib/waitlist'
 
 const LINKS = [
@@ -10,8 +11,8 @@ const LINKS = [
   ['#faq', '常见问题'],
 ] as const
 
-function PreferenceControls({ mobile = false }: { mobile?: boolean }) {
-  const { t, language, setLanguage, theme, toggleTheme } = usePreferences()
+function PreferenceControls({ page, mobile = false }: { page: Page | '404'; mobile?: boolean }) {
+  const { t, language, theme, toggleTheme } = usePreferences()
   const dark = theme === 'dark'
   const Icon = dark ? Sun : Moon
   const toggleLabel = t(dark ? '切换到浅色模式' : '切换到深色模式')
@@ -22,7 +23,10 @@ function PreferenceControls({ mobile = false }: { mobile?: boolean }) {
         <select
           aria-label={t('语言')}
           value={language}
-          onChange={(event) => setLanguage(event.target.value as Language)}
+          onChange={(event) => {
+            const next = LANGUAGES.find(item => item.code === event.target.value)
+            if (next) location.assign(pagePath(page === '404' ? 'home' : page, next.code) + location.search + location.hash)
+          }}
           className="h-full cursor-pointer appearance-none rounded-full bg-transparent pr-8 pl-9 text-sm focus-visible:outline-2 focus-visible:outline-brand"
         >
           {LANGUAGES.map(({ code, name }) => <option key={code} value={code} lang={code}>{name}</option>)}
@@ -43,8 +47,10 @@ function PreferenceControls({ mobile = false }: { mobile?: boolean }) {
   )
 }
 
-export function Navbar() {
-  const { t } = usePreferences()
+export function Navbar({ page }: { page: Page | '404' }) {
+  const { t, language } = usePreferences()
+  const home = pagePath('home', language)
+  const anchor = (hash: string) => page === 'home' ? hash : home + hash
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -66,27 +72,30 @@ export function Navbar() {
       }}
     >
       <div className="wrap flex h-16 items-center justify-between gap-3 lg:gap-6">
-        <a href="#top" onClick={() => setOpen(false)} className="flex shrink-0 items-center gap-[9px] text-lg font-bold tracking-tight">
+        <a href={anchor('#top')} onClick={() => setOpen(false)} className="flex shrink-0 items-center gap-[9px] text-lg font-bold tracking-tight">
           <img src="/foliarc-icon.png" alt="" className="size-8" width={32} height={32} />
           Foliarc
         </a>
         <nav aria-label={t('导航')} className="hidden gap-5 text-[15px] whitespace-nowrap text-ink-2 lg:flex">
           {LINKS.map(([href, label]) => (
-            <a key={href} href={href} className="hover:text-ink">{t(label)}</a>
+            <a key={href} href={anchor(href)} className="hover:text-ink">{t(label)}</a>
           ))}
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-3">
-          <div className="hidden lg:block"><PreferenceControls /></div>
-          <button
-            type="button"
-            onClick={() => {
+          <div className="hidden lg:block"><PreferenceControls page={page} /></div>
+          <a
+            href={anchor('#join')}
+            onClick={(event) => {
               setOpen(false)
-              focusHeroForm()
+              if (page === 'home' && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                event.preventDefault()
+                focusHeroForm()
+              }
             }}
             className="btn-primary h-9 px-3 text-sm sm:px-4"
           >
             {t('加入早鸟队列')}
-          </button>
+          </a>
           <button
             id="mobile-menu-toggle"
             type="button"
@@ -104,13 +113,13 @@ export function Navbar() {
         <div className="wrap py-3">
           <nav aria-label={t('导航')} className="grid grid-cols-2 gap-1 pb-3 text-sm text-ink-2">
             {LINKS.map(([href, label]) => (
-              <a key={href} href={href} onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-paper-2 hover:text-ink">
+              <a key={href} href={anchor(href)} onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-paper-2 hover:text-ink">
                 {t(label)}
               </a>
             ))}
           </nav>
           <div className="border-t border-line pt-2">
-            <PreferenceControls mobile />
+            <PreferenceControls page={page} mobile />
           </div>
         </div>
       </div>

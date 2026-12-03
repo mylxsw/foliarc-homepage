@@ -1,13 +1,17 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
-import { PreferencesProvider } from './lib/preferences'
+import { routeFor } from './lib/routes'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <PreferencesProvider>
-      <App />
-    </PreferencesProvider>
-  </StrictMode>,
-)
+const root = document.getElementById('root')!
+const route = routeFor(location.pathname)
+const app = <StrictMode><App route={route} /></StrictMode>
+
+if (root.hasChildNodes()) {
+  hydrateRoot(root, app)
+} else {
+  // The Vite development server renders the unbuilt template.
+  document.documentElement.lang = route.language
+  createRoot(root).render(app)
+}

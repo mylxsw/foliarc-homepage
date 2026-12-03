@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { usePreferences } from './preferences'
 import { isValidEmail, normalizeEmail } from '../../worker/email'
 
@@ -46,9 +46,16 @@ function attribution() {
 
 export function WaitlistProvider({ children }: { children: ReactNode }) {
   const { language } = usePreferences()
-  const initial = useMemo(remembered, [])
-  const [status, setStatus] = useState<WaitlistStatus>(initial?.status ?? 'idle')
-  const [email, setEmail] = useState(initial?.email ?? '')
+  const [status, setStatus] = useState<WaitlistStatus>('idle')
+  const [email, setEmail] = useState('')
+
+  useEffect(() => {
+    const previous = remembered()
+    if (previous) {
+      setStatus(previous.status)
+      setEmail(previous.email)
+    }
+  }, [])
 
   const submit = useCallback(async (raw: string, honeypot: string): Promise<SubmitResult> => {
     const normalized = normalizeEmail(raw)

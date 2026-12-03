@@ -6,11 +6,13 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  // Static site built by Vite. The Worker only runs first for /api/*.
+  // The Worker selects prerendered HTML and sets cache and security headers.
   "assets": {
+    "binding": "ASSETS",
     "directory": "./dist/client",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": true
   },
   "d1_databases": [
     {

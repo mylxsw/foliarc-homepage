@@ -1,3 +1,6 @@
+import { PreferencesProvider } from './lib/preferences'
+import type { Route } from './lib/routes'
+import { EntityPage } from './components/EntityPage'
 import { WaitlistProvider } from './lib/waitlist'
 import { Navbar } from './components/Navbar'
 import { Hero } from './components/Hero'
@@ -11,10 +14,9 @@ import { FAQ } from './components/FAQ'
 import { FinalCTA } from './components/FinalCTA'
 import { Footer } from './components/Footer'
 
-export default function App() {
+function HomePage() {
   return (
     <WaitlistProvider>
-      <Navbar />
       <main id="top">
         <Hero />
         <Scenarios />
@@ -30,7 +32,16 @@ export default function App() {
         <FAQ />
         <FinalCTA />
       </main>
-      <Footer />
     </WaitlistProvider>
+  )
+}
+
+export default function App({ route }: { route: Route }) {
+  return (
+    <PreferencesProvider language={route.language}>
+      <Navbar page={route.page} />
+      {route.page === 'home' ? <HomePage /> : <EntityPage {...route} />}
+      <Footer page={route.page} />
+    </PreferencesProvider>
   )
 }

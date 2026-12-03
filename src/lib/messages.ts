@@ -285,9 +285,11 @@ export const translations = {
   "早鸟队列暂时不可用，请稍后再试。": ["The waitlist is temporarily unavailable. Try again soon.", "候補名單暫時無法使用，請稍後再試。"],
   "服务暂时繁忙，请稍后再试。": ["Something went wrong. Please try again soon.", "目前無法完成操作，請稍後再試。"],
   "网络连接失败，请稍后再试。": ["Couldn’t connect. Check your connection and try again.", "連線失敗，請確認網路後再試一次。"],
-  "Foliarc · 把读过的每一句，长成自己的知识结构": ["Foliarc · Turn what you read into knowledge", "Foliarc · 把讀過的每一句，長成自己的知識脈絡"],
-  "Foliarc 把稍后读、PDF 与电子书阅读、划线摘录、AI 助手和思维导图放进同一个工作区。加入早鸟队列，锁定 $9.99 全平台买断价。": ["Save articles, read PDFs and ebooks, and turn highlights into mind maps. Ask AI as you read. Join the waitlist to lock in $9.99 across all platforms.", "在同一個工作區收存文章、閱讀 PDF 和電子書、畫線摘錄、詢問 AI，還能整理成心智圖。加入早鳥候補，鎖定 $9.99 全平台買斷價。"],
   "APA · Switching costs": ["APA · Switching costs", "美國心理學會 · 切換成本"],
+  "Foliarc 是什么？": ["What is Foliarc?", "Foliarc 是什麼？"],
+  "Foliarc 是一款跨平台阅读与知识整理应用。你可以保存文章、阅读资料、把摘录做成可回原文的卡片，再整理成心智图。": ["Foliarc is a cross-platform app for reading and organizing knowledge. Save articles, read your library, turn excerpts into cards with links to the source, and organize them into a mind map.", "Foliarc 是一款跨平台閱讀與知識整理應用程式。你可以收存文章、閱讀資料、把摘錄做成能回到原文的卡片，再整理成心智圖。"],
+  "离线时还能用吗？": ["Can I use Foliarc offline?", "離線時還能用嗎？"],
+  "已保存在设备上的资料可以离线阅读、划线和整理脑图。联网查证或使用云端 AI 模型需要网络连接。": ["Read and highlight files saved on your device and organize mind maps offline. Online fact-checking and cloud AI models need an internet connection.", "已保存在裝置上的資料可以離線閱讀、畫線和整理心智圖。上網查證與使用雲端 AI 模型需要網路連線。"],
 } as const
 
 export type Message = keyof typeof translations

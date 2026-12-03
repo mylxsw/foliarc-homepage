@@ -5,13 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run prerender",
     "typecheck": "tsc -b",
     "preview": "vite preview",
     "db:migrate:local": "wrangler d1 migrations apply foliarc-waitlist --local",
     "db:migrate:remote": "wrangler d1 migrations apply foliarc-waitlist --remote",
     "deploy": "npm run build && wrangler deploy",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "prerender": "vite build --config scripts/vite.prerender.config.ts && node dist/prerender/prerender.js",
+    "sitemap": "vite build && npm run prerender -- --write-sitemap"
   },
   "dependencies": {
     "lucide-react": "^1.86.0",

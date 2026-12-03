@@ -1,5 +1,5 @@
 import { usePreferences } from '../lib/preferences'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FeatureHead } from './FeatureHead'
 import { Reveal } from './Reveal'
 import { ScaledMock } from './ScaledMock'
@@ -7,7 +7,10 @@ import { AssistantMock, type AiMode } from './mocks/AssistantMock'
 
 export function FeatureAI() {
   const { t } = usePreferences()
-  const [mode, setMode] = useState<AiMode>(() => (new URLSearchParams(location.search).get('ai') === 'verify' ? 'verify' : 'chat'))
+  const [mode, setMode] = useState<AiMode>('chat')
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('ai') === 'verify') setMode('verify')
+  }, [])
   return (
     <div>
       <FeatureHead

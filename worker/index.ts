@@ -1,12 +1,12 @@
 /**
  * Foliarc homepage Worker.
  *
- * Static assets (the React site) are served by Workers Static Assets; this
- * Worker only runs for `/api/*` (see `run_worker_first` in wrangler.jsonc).
+ * The Worker serves the prerendered site through Workers Static Assets.
  *
  *   GET  /api/health    → liveness + whether D1 is bound and migrated
  *   POST /api/waitlist  → join the early-bird waitlist (email only)
  */
+import { serveSite } from './site'
 import { normalizeEmail, isValidEmail } from './email'
 
 export interface Env {
@@ -147,8 +147,7 @@ export default {
 
     if (pathname.startsWith('/api/')) return json({ ok: false, error: 'not_found' }, 404)
 
-    // Anything else falls through to the static site.
-    return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found', { status: 404 })
+    return env.ASSETS ? serveSite(request, env.ASSETS) : new Response('Not found', { status: 404 })
   },
 } satisfies ExportedHandler<Env>
 

@@ -5,7 +5,7 @@ The [official website for Foliarc](https://foliarc.app): an early-bird waitlist 
 > This repository (the website) is open source. Foliarc itself is a paid, closed-source app.
 
 - **Frontend**: React 19 + TypeScript + Vite + Tailwind CSS v4, icons from `lucide-react` (the same Lucide set the app uses through `MMIcons`).
-- **Backend**: a Cloudflare Worker (`worker/index.ts`) serving `/api/*`, with **Cloudflare D1** for storage. Static files are served by Workers Static Assets.
+- **Backend**: a Cloudflare Worker (`worker/index.ts`) serving `/api/*`, with **Cloudflare D1** for storage. The Worker serves pre-rendered pages and files through Workers Static Assets.
 - **Dev server**: `@cloudflare/vite-plugin` runs the Worker and a local D1 inside `vite dev`, so `/api/waitlist` works locally exactly as in production.
 
 ## Project layout
@@ -27,6 +27,7 @@ worker/
   email.ts                   email normalization + validation (shared with the browser)
 migrations/
   0001_create_waitlist.sql   waitlist_signups table
+scripts/prerender.tsx        generates the localized HTML and checks the sitemap
 wrangler.jsonc               Worker, assets and D1 binding
 ```
 
@@ -62,6 +63,12 @@ npm run deploy               # vite build + wrangler deploy
 ```
 
 The production custom domain, `foliarc.app`, is managed under *Workers & Pages → foliarc-homepage → Settings → Domains & Routes*. Leave `route` and `routes` out of `wrangler.jsonc` to keep domain management in the dashboard.
+
+Production uses URL-based languages. Simplified Chinese is at `/`, English at `/en/`, and Traditional Chinese at `/zh-tw/`. Each language has five entity pages. The build writes their HTML and localized 404 pages to `dist/client`. Browsers hydrate that HTML with the same route.
+
+When adding or changing a canonical route, update `src/lib/routes.ts` and the official URLs in `public/llms.txt`. Update the sitemap date in `scripts/prerender.tsx` for significant content revisions, then run `npm run sitemap`.
+
+In the Cloudflare zone, Always Use HTTPS is enabled. A proxied `www` CNAME and a Single Redirect send visitors to `https://foliarc.app` with a 301, preserving the path and query string.
 
 Export the list later:
 
@@ -100,7 +107,8 @@ Body (JSON or form-encoded):
 | script | what it does |
 | --- | --- |
 | `npm run dev` | Vite dev server with the Worker and local D1 |
-| `npm run build` | type-check (app + worker) and build to `dist/` |
+| `npm run build` | type-check, bundle assets, and pre-render pages to `dist/client` |
+| `npm run sitemap` | regenerate the route and language entries in `public/sitemap.xml` |
 | `npm run typecheck` | type-check only |
 | `npm run preview` | serve the production build with the Worker |
 | `npm run db:migrate:local` / `db:migrate:remote` | apply `migrations/` |

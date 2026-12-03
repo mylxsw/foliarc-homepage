@@ -1,5 +1,5 @@
 import { usePreferences } from '../lib/preferences'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FeatureHead } from './FeatureHead'
 import { Reveal } from './Reveal'
 import { ScaledMock } from './ScaledMock'
@@ -7,7 +7,10 @@ import { OrganizeMock, type OrgState } from './mocks/OrganizeMock'
 
 export function FeatureMindmap() {
   const { t } = usePreferences()
-  const [state, setState] = useState<OrgState>(() => (new URLSearchParams(location.search).get('org') === 'before' ? 'before' : 'after'))
+  const [state, setState] = useState<OrgState>('after')
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('org') === 'before') setState('before')
+  }, [])
   return (
     <div>
       <FeatureHead
