@@ -28,11 +28,11 @@ import { I, Lights, Window } from './kit'
 type Article = { title: Message; host: string; tile: string; bg: string; min: number; unread?: boolean; status?: 'hl' | 'prog' | 'done'; hl?: number; prog?: number; sel?: boolean }
 
 export const ARTICLES: Article[] = [
-  { title: '为什么 Agent 需要长期记忆', host: 'mp.weixin.qq.com', tile: 'W', bg: '#34C759', min: 12, unread: true, sel: true },
+  { title: '为什么读书时总想看手机', host: 'mp.weixin.qq.com', tile: 'W', bg: '#34C759', min: 12, unread: true, sel: true },
   { title: 'The Bitter Lesson, Revisited', host: 'substack.com', tile: 'S', bg: '#FF9500', min: 9, status: 'prog', prog: 42 },
-  { title: 'Designing Data Pipelines for RAG', host: 'medium.com', tile: 'M', bg: '#1D1D1F', min: 11, status: 'hl', hl: 7, sel: true },
+  { title: '关掉通知以后，我还是会分心', host: 'medium.com', tile: 'M', bg: '#1D1D1F', min: 11, status: 'hl', hl: 7, sel: true },
   { title: '向量数据库选型：PGVector 还是专用引擎', host: 'zhuanlan.zhihu.com', tile: 'Z', bg: '#007AFF', min: 15, unread: true },
-  { title: 'Context Engineering for Agents', host: 'news.ycombinator.com', tile: 'Y', bg: '#FF2D55', min: 7, status: 'hl', hl: 5, sel: true },
+  { title: '任务切换与注意残留', host: 'news.ycombinator.com', tile: 'Y', bg: '#FF2D55', min: 7, status: 'hl', hl: 5, sel: true },
   { title: '关于写作的 12 条建议', host: 'mp.weixin.qq.com', tile: 'W', bg: '#34C759', min: 6, status: 'done' },
 ]
 
@@ -68,7 +68,7 @@ export function InboxRow({ a, compact }: { a: Article; compact?: boolean }) {
   )
 }
 
-/** Feature 4: Create a reading topic from three articles in the inbox. */
+/** Create a reading topic from three articles in the inbox. */
 export function StudySetMock() {
   const { t } = usePreferences()
   const picked = ARTICLES.filter((a) => a.sel)
@@ -157,7 +157,7 @@ export function StudySetMock() {
               <b className="mr-1.5 text-[13px]">{picked.length}{t('篇')}</b>
               <span className="k-btn primary">
                 <I icon={Merge} s={15} />
-                {t('创建阅读专题')}
+                {t('合成专题')}
               </span>
               <span className="k-btn">
                 <I icon={FolderInput} s={15} />
@@ -191,12 +191,12 @@ function MergeSheet({ picked }: { picked: Article[] }) {
         <span className="tile">
           <I icon={Merge} s={16} />
         </span>
-        {t('创建阅读专题')}
+        {t('合成专题')}
       </div>
       <div className="mt-5 mb-1.5 text-[11px] font-semibold" style={{ color: 'var(--k-label-2)' }}>
         {t('专题名称（选填）')}
       </div>
-      <div className="k-field">{t('Agent 记忆与检索')}</div>
+      <div className="k-field">{t('阅读时的注意力')}</div>
       <div className="mt-3 rounded-[12px] p-1" style={{ background: 'var(--k-qfill)' }}>
         {picked.map((a) => (
           <div key={t(a.title)} className="flex h-10 items-center gap-2.5 px-2.5">

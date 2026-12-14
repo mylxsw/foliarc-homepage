@@ -3,7 +3,7 @@ import { ArrowUpRight, BookA, FileText, PanelLeft } from 'lucide-react'
 import { I, Lights, link, TabBar, Window } from './kit'
 import { MapFoot, MapTopBar, PageNav, ReaderToolbar, ToolOrb, ZoomControl } from './ReaderBits'
 
-/** Feature 1: split layout, a card's "定位原文" jumps back to its sentence. */
+/** split layout, a card's "定位原文" jumps back to its sentence. */
 export function ReadingMock() {
   const { t } = usePreferences()
   return (

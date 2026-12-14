@@ -1,6 +1,6 @@
 # Foliarc
 
-> Foliarc is a local-first, cross-platform workspace for deep reading and organizing knowledge from PDFs, ebooks, and long-form web articles, with mind map cards linked to source passages and AI for checking claims as you read. Its official site is https://foliarc.app/.
+> Foliarc helps you learn from what you read. Make sense of complex ideas, organize your notes, research a question, and write up what you find. Read long articles, PDFs, and ebooks in a local-first, cross-platform workspace. Its official site is https://foliarc.app/.
 
 - Foliarc is separate from FolioArc AI, Folo, Folara, and similarly named GitHub portfolio projects.
 - Who it’s for: researchers, students, and exam candidates; knowledge workers, creators, and developers; and people who enjoy deep reading.
@@ -22,7 +22,7 @@
 
 ## 简体中文
 
-- Foliarc 是一款本地优先的跨平台深度阅读与知识整理工具，集中阅读 PDF、电子书和网页长文。
+- Foliarc 是一款以阅读为起点，帮助用户理解复杂内容、组织知识、开展研究并形成输出的学习工具。支持跨平台阅读网页长文、PDF 和电子书，资料默认保存在本地。
 - 适合研究者、学生和备考人群，知识工作者、创作者和开发者，以及喜欢深度阅读的人。
 - 随手收藏文章，没网也能读已保存的内容。精读时划线自动生成脑图卡片，点一下就能回到原句。遇到疑问可以请 AI 解释或联网查证。多篇同主题文章可以合读，一键把摘录整理成总览脑图。
 - 卡片保留原文出处，读完后能核对上下文，再把零散资料理成提纲。数据默认保存在自己的设备上，全平台一次买断。
@@ -36,7 +36,7 @@
 
 ## 繁體中文
 
-- Foliarc 是一款以本機儲存為主的跨平台深度閱讀與知識整理工具，讓你集中閱讀 PDF、電子書和網路長文。
+- Foliarc 是一款從閱讀出發的學習工具，幫助你理解複雜的內容、整理知識、進行研究，並把所學寫成自己的作品。支援跨平台閱讀網路長文、PDF 和電子書，資料預設存在本機。
 - 適合研究者、學生和準備考試的人，知識工作者、創作者和開發者，以及喜歡深度閱讀的人。
 - 把文章順手存下來，沒網路也能讀已儲存的內容。畫下的重點會自動變成心智圖卡片，點一下就回到原句。遇到疑問可以請 AI 解釋或上網查證。幾篇同主題的文章也能一起讀，按一下就把摘錄整理成心智圖。
 - 卡片保留原文出處，方便核對前後文，再把零散的資料整理成大綱。資料預設存在自己的裝置上，全平台一次買斷。

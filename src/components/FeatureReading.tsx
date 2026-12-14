@@ -9,20 +9,9 @@ export function FeatureReading() {
   return (
     <div>
       <FeatureHead
-        title={
-          <>
-            {t('所有资料一处读，')}
-            <br />
-            {t('划线直接变卡片')}
-          </>
-        }
-        lead={
-          <>
-            {t('PDF、电子书、网页不用来回切；')}
-            <br className="sm:hidden" />
-            {t('每张卡片都锚定原句，随时回看上下文。')}
-          </>
-        }
+        step={`02 · ${t('组织知识')}`}
+        title={t('把划线整理成脑图')}
+        lead={t('读电子书时，划下“用自己的话重说一遍”，把生成的卡片放到“检验理解”下面。下次阅读被打断，就试着复述上一段。')}
       />
       <Reveal className="stage stage-warm">
         <ScaledMock width={1064} height={540} minScale={0.52} focusX={720}>

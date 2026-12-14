@@ -20,6 +20,12 @@ export const chineseHero = {
   'zh-TW': ['讀過的書和文章，', '畫過的重點也記得住'],
 } as const
 
+export const productDefinition: Localized = [
+  'Foliarc 是一款以阅读为起点，帮助用户理解复杂内容、组织知识、开展研究并形成输出的学习工具。',
+  'Foliarc helps you learn from what you read. Make sense of complex ideas, organize your notes, research a question, and write up what you find.',
+  'Foliarc 是一款從閱讀出發的學習工具，幫助你理解複雜的內容、整理知識、進行研究，並把所學寫成自己的作品。',
+]
+
 export const readingScenarios: Localized[] = [
   [
     '看到好文章就存起来。通勤或出门时，存到设备上的文章没网也能读。',
@@ -57,21 +63,13 @@ export const pageCopy: Record<Page | '404', PageCopy> = {
       'Foliarc · Turn what you read into knowledge',
       chineseHero['zh-TW'].join('') + ' · Foliarc',
     ],
-    description: [
-      '集阅读、划线脑图与 AI 查证于一体。每一条摘录都能跳回原句，真正用得上。',
-      'Save articles, read PDFs and ebooks, and turn highlights into mind maps. Ask AI as you read. Join the waitlist to lock in $9.99 across all platforms.',
-      '在同一個地方讀文章、畫重點、整理心智圖，遇到疑問就問 AI。每則摘錄都能點回原句，寫作或複習時找得到。',
-    ],
+    description: productDefinition,
   },
   'what-is-foliarc': {
     label: ['Foliarc 是什么', 'What is Foliarc', 'Foliarc 是什麼'],
     title: ['Foliarc 是什么？', 'What is Foliarc?', 'Foliarc 是什麼？'],
     chineseTitleDetail: { 'zh-CN': '跨平台阅读与知识整理', 'zh-TW': '跨平台閱讀與知識整理' },
-    description: [
-      'Foliarc 是一款本地优先的跨平台深度阅读工具，让你集中读 PDF、电子书和网页长文，把划线整理成能回到原句的脑图卡片，遇到疑问随时用 AI 查证。',
-      'Foliarc is a local-first, cross-platform workspace for deep reading and organizing knowledge from PDFs, ebooks, and long-form web articles, with mind map cards linked to source passages and AI for checking claims as you read.',
-      'Foliarc 是一款以本機儲存為主的跨平台深度閱讀工具，讓你集中閱讀 PDF、電子書和網路長文，把重點整理成能點回原句的心智圖卡片，遇到疑問也能用 AI 查證。',
-    ],
+    description: productDefinition,
     sections: [
       {
         heading: ['适合哪些人', 'Who it’s for', '適合哪些人'],

@@ -1,26 +1,27 @@
+import type { Language } from '../../lib/routes'
 import type { Message } from '../../lib/messages'
-import { usePreferences } from '../../lib/preferences'
+import { translate, usePreferences } from '../../lib/preferences'
 import { ArrowUpRight, ChevronDown, Ellipsis, FileText, Network, PanelLeft, Scissors, Send, Sparkles, X } from 'lucide-react'
 import { I, Lights, link, TabBar, Window } from './kit'
 import { MapFoot, MapTopBar, ZoomControl } from './ReaderBits'
 
 export type OrgState = 'before' | 'after'
 
-type Card = { id: string; text: Message; tint: string; dot: string; title?: string }
+type Card = { id: string; text: Message; tint: string; dot: string; cleaned?: Message }
 
 const C: Record<string, Card> = {
-  hybrid: { id: 'hybrid', text: '混合检索优于单一向量', tint: 'tint-b', dot: 'var(--a-blue)' },
-  recall: { id: 'recall', text: '先评估召回，再调排序', tint: 'tint-b', dot: 'var(--a-blue)' },
-  scarce: { id: 'scarce', text: '上下文是稀缺资源', tint: 'tint-o', dot: 'var(--a-orange)' },
-  tools: { id: 'tools', text: '工具描述也是提示词', tint: 'tint-o', dot: 'var(--a-orange)' },
+  alert: { id: 'alert', text: '读到一半，手机亮了', tint: 'tint-b', dot: 'var(--a-blue)' },
+  reply: { id: 'reply', text: '回完消息，忘了读到哪儿', tint: 'tint-b', dot: 'var(--a-blue)' },
+  interruption: { id: 'interruption', text: '提醒会打断阅读', tint: 'tint-o', dot: 'var(--a-orange)' },
+  pending: { id: 'pending', text: '没回的消息还挂在心上', tint: 'tint-o', dot: 'var(--a-orange)' },
   // free cards
-  tail: { id: 'tail', text: '离线评测要覆盖长尾问题', tint: 'tint-g', dot: 'var(--a-green)' },
-  logs: { id: 'logs', text: '用真实日志构造评测集', tint: 'tint-g', dot: 'var(--a-green)' },
-  judge: { id: 'judge', text: 'LLM 评审要校准偏差', tint: 'tint-y', dot: 'var(--a-yellow)' },
-  forget: { id: 'forget', text: '记忆需要遗忘机制', tint: 'tint-v', dot: 'var(--a-purple)' },
-  compress: { id: 'compress', text: '按重要性压缩历史对话', tint: 'tint-v', dot: 'var(--a-purple)' },
-  prefs: { id: 'prefs', text: '。用户偏好应单独存储', tint: 'tint-p', dot: 'var(--a-pink)' },
-  summary: { id: 'summary', text: '会话摘要比原文更省上下文', tint: 'tint-y', dot: 'var(--a-yellow)' },
+  mute: { id: 'mute', text: '先把手机调成静音', tint: 'tint-g', dot: 'var(--a-green)' },
+  jot: { id: 'jot', text: '记下待办，留到稍后处理', tint: 'tint-g', dot: 'var(--a-green)' },
+  schedule: { id: 'schedule', text: '约好集中回消息的时间', tint: 'tint-y', dot: 'var(--a-yellow)' },
+  highlight: { id: 'highlight', text: '找到最后一条划线', tint: 'tint-v', dot: 'var(--a-purple)' },
+  retell: { id: 'retell', text: '用自己的话重说上一段', tint: 'tint-v', dot: 'var(--a-purple)' },
+  question: { id: 'question', text: '。带着问题读下一段', cleaned: '带着问题读下一段', tint: 'tint-p', dot: 'var(--a-pink)' },
+  residue: { id: 'residue', text: '切换任务后的注意残留', tint: 'tint-y', dot: 'var(--a-yellow)' },
 }
 
 const CARD_H = 54
@@ -28,25 +29,37 @@ const CARD_W = 236
 
 /** Positions on an 80% zoomed canvas (design px are pre-zoom). */
 const BEFORE: Record<string, [number, number]> = {
-  hybrid: [430, 94],
-  recall: [430, 162],
-  scarce: [430, 454],
-  tools: [430, 522],
-  tail: [860, 120],
-  logs: [1130, 120],
-  judge: [860, 200],
-  forget: [1130, 200],
-  compress: [860, 280],
-  prefs: [1130, 280],
-  summary: [860, 360],
+  alert: [430, 94],
+  reply: [430, 162],
+  interruption: [430, 454],
+  pending: [430, 522],
+  mute: [860, 120],
+  jot: [1130, 120],
+  schedule: [860, 200],
+  highlight: [1130, 200],
+  retell: [860, 280],
+  question: [1130, 280],
+  residue: [860, 360],
 }
 
 const AFTER_GROUPS: { topic: Message; isNew?: boolean; tint: string; cards: string[] }[] = [
-  { topic: '检索增强', tint: 'c-b', cards: ['hybrid', 'recall'] },
-  { topic: '上下文工程', tint: 'c-o', cards: ['scarce', 'tools', 'summary'] },
-  { topic: '评测方法', isNew: true, tint: 'c-g', cards: ['tail', 'logs', 'judge'] },
-  { topic: '长期记忆', isNew: true, tint: 'c-p', cards: ['forget', 'compress', 'prefs'] },
+  { topic: '一次打断', tint: 'c-b', cards: ['alert', 'reply'] },
+  { topic: '分心的原因', tint: 'c-o', cards: ['interruption', 'pending', 'residue'] },
+  { topic: '减少打扰', isNew: true, tint: 'c-g', cards: ['mute', 'jot', 'schedule'] },
+  { topic: '接着读', isNew: true, tint: 'c-p', cards: ['highlight', 'retell', 'question'] },
 ]
+
+export function sampleOutline(language: Language) {
+  const lines = ['# ' + translate(language, '被打断后，怎么接着读'), '']
+  for (const { topic, cards } of AFTER_GROUPS) {
+    lines.push('- **' + translate(language, topic) + '**')
+    for (const id of cards) {
+      const card = C[id]
+      lines.push('  - ' + translate(language, card.cleaned ?? card.text))
+    }
+  }
+  return lines.join('\n') + '\n'
+}
 
 function layoutAfter() {
   const pos: Record<string, [number, number]> = {}
@@ -116,13 +129,13 @@ function MapCanvas({ after }: { after: boolean }) {
   const pos = after ? AFTER.pos : BEFORE
   const rootY = after ? 384 : 330
   const beforeTopics: { label: Message; y: number; tint: string; isNew?: boolean }[] = [
-    { label: '检索增强', y: 155, tint: 'c-b' },
-    { label: '上下文工程', y: 515, tint: 'c-o' },
+    { label: '一次打断', y: 155, tint: 'c-b' },
+    { label: '分心的原因', y: 515, tint: 'c-o' },
   ]
   const topics = after ? AFTER.topics : beforeTopics
   const parentOf: Record<string, string> = {}
   if (after) AFTER_GROUPS.forEach((g) => g.cards.forEach((c) => (parentOf[c] = g.topic)))
-  else Object.assign(parentOf, { hybrid: '检索增强', recall: '检索增强', scarce: '上下文工程', tools: '上下文工程' })
+  else Object.assign(parentOf, { alert: '一次打断', reply: '一次打断', interruption: '分心的原因', pending: '分心的原因' })
   const topicY = Object.fromEntries(topics.map((t) => [t.label, t.y]))
   const TOPIC_X = 196
   const TOPIC_R = 316
@@ -143,7 +156,7 @@ function MapCanvas({ after }: { after: boolean }) {
         ))}
       </svg>
       <div className="k-node root org-move" style={{ left: 30, top: rootY - 21, width: 120, fontSize: 13 }}>
-        {t('AI 工程实践')}
+        {t('找回专注')}
       </div>
       {topics.map((topic) => (
         <div
@@ -157,8 +170,8 @@ function MapCanvas({ after }: { after: boolean }) {
       ))}
       {Object.values(C).map((c) => {
         const [x, y] = pos[c.id]
-        const moved = after && !['hybrid', 'recall', 'scarce', 'tools'].includes(c.id)
-        const text = after && c.id === 'prefs' ? t('用户偏好应单独存储') : t(c.text)
+        const moved = after && !['alert', 'reply', 'interruption', 'pending'].includes(c.id)
+        const text = t(after ? c.cleaned ?? c.text : c.text)
         return (
           <div key={c.id} className="k-card org-move" style={{ left: x, top: y, width: CARD_W, height: CARD_H, padding: '10px 12px' }}>
             <div className={`cx ${c.tint}`} style={{ padding: '5px 8px', marginRight: 26 }}>
@@ -178,16 +191,16 @@ function MapCanvas({ after }: { after: boolean }) {
 function ReviewPanel() {
   const { t } = usePreferences()
   const rows: { label: string; depth: number; kind: 'new' | 'topic' | 'card'; det?: string; on?: boolean; latest?: boolean }[] = [
-    { label: t('评测方法'), depth: 0, kind: 'new', det: t('新分类'), on: true },
-    { label: t('离线评测要覆盖长尾问题'), depth: 1, kind: 'card' },
-    { label: t('用真实日志构造评测集'), depth: 1, kind: 'card' },
-    { label: t('LLM 评审要校准偏差'), depth: 1, kind: 'card' },
-    { label: t('长期记忆'), depth: 0, kind: 'new', det: t('新分类') },
-    { label: t('记忆需要遗忘机制'), depth: 1, kind: 'card' },
-    { label: t('按重要性压缩历史对话'), depth: 1, kind: 'card' },
-    { label: t('用户偏好应单独存储'), depth: 1, kind: 'card', latest: true },
-    { label: t('上下文工程'), depth: 0, kind: 'topic' },
-    { label: t('会话摘要比原文更省上下文'), depth: 1, kind: 'card', det: t('从自由卡片移入') },
+    { label: t('减少打扰'), depth: 0, kind: 'new', det: t('新分类'), on: true },
+    { label: t('先把手机调成静音'), depth: 1, kind: 'card' },
+    { label: t('记下待办，留到稍后处理'), depth: 1, kind: 'card' },
+    { label: t('约好集中回消息的时间'), depth: 1, kind: 'card' },
+    { label: t('接着读'), depth: 0, kind: 'new', det: t('新分类') },
+    { label: t('找到最后一条划线'), depth: 1, kind: 'card' },
+    { label: t('用自己的话重说上一段'), depth: 1, kind: 'card' },
+    { label: t('带着问题读下一段'), depth: 1, kind: 'card', latest: true },
+    { label: t('分心的原因'), depth: 0, kind: 'topic' },
+    { label: t('切换任务后的注意残留'), depth: 1, kind: 'card', det: t('从自由卡片移入') },
   ]
   return (
     <aside className="k-review h-full">

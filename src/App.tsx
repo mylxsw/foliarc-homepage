@@ -22,10 +22,10 @@ function HomePage() {
         <Scenarios />
         <section id="features" className="pt-[168px] max-sm:pt-28">
           <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-[168px] max-sm:gap-28">
-            <FeatureReading />
             <FeatureAI />
-            <FeatureMindmap />
+            <FeatureReading />
             <FeatureStudySet />
+            <FeatureMindmap />
           </div>
         </section>
         <Pricing />

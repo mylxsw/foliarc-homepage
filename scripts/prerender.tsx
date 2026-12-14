@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { renderToString } from 'react-dom/server'
 import App from '../src/App'
 import { faqItems } from '../src/components/FAQ'
-import { localize, pageCopy, readingFormats, readingScenarios } from '../src/lib/pages'
+import { localize, pageCopy, productDefinition, readingFormats, readingScenarios } from '../src/lib/pages'
 import { CONTACT_EMAIL, ORIGIN, REPOSITORY, LANGUAGES, PUBLISHED_ROUTES, assetPath, localeFor, pagePath, type Route } from '../src/lib/routes'
 import { themeBootstrap } from '../src/lib/theme'
 
@@ -15,9 +15,9 @@ const appIcon = ORIGIN + '/foliarc-icon.png'
 const entry = template.match(/<script\b[^>]*type="module"[^>]*src="([^"]+)"/)?.[1]
 // Update the dates for pages with substantive content changes.
 const lastModified = {
-  home: '2026-12-04',
-  faq: '2026-12-04',
-  'what-is-foliarc': '2026-12-04',
+  home: '2026-12-14',
+  faq: '2026-12-14',
+  'what-is-foliarc': '2026-12-14',
   about: '2026-12-03',
   privacy: '2026-12-03',
   terms: '2026-12-03',
@@ -53,7 +53,7 @@ function graph({ page, language }: Route, description: string) {
     '@type': 'SoftwareApplication', '@id': localizedHome + '#software',
     name: 'Foliarc', url: ORIGIN + pagePath('what-is-foliarc', language), inLanguage: hreflang,
     applicationCategory: 'EducationalApplication', operatingSystem: 'macOS, iPadOS, iOS, Android',
-    description: localize(language, pageCopy[language === 'en' ? 'what-is-foliarc' : 'home'].description),
+    description: localize(language, productDefinition),
     featureList: [...readingScenarios, readingFormats].map(item => localize(language, item)),
     publisher: { '@id': organization['@id'] },
     offers: {

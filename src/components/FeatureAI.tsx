@@ -14,20 +14,9 @@ export function FeatureAI() {
   return (
     <div>
       <FeatureHead
-        title={
-          <>
-            {t('看不懂、拿不准，')}
-            <br />
-            {t('选中直接问 AI')}
-          </>
-        }
-        lead={
-          <>
-            {t('术语解释、联网核实数据来源，')}
-            <br className="sm:hidden" />
-            {t('回答自带原文页码，不再跳出阅读心流。')}
-          </>
-        }
+        step={`01 · ${t('理解复杂内容')}`}
+        title={t('回完消息，为什么读不进书了？')}
+        lead={t('在 PDF 里读到“注意残留”，选中它，请 AI 举个生活中的例子。遇到拿不准的数字，还能联网查证，看看原始出处怎么说。')}
       />
       <Reveal className="stage stage-peach">
         <div className="mb-[22px] flex justify-center max-sm:pr-4">

@@ -46,7 +46,7 @@ export function SourceJumpMock() {
     <div className="k h-full">
       <div className="k-flow absolute top-0 left-0 h-[236px] w-[214px] rounded-t-[6px] bg-[var(--k-raised)] px-4 py-3.5" style={{ boxShadow: 'var(--k-card-shadow)' }}>
         <p style={{ fontSize: 12, lineHeight: '23px' }}>
-          {t('每一次在将要遗忘时成功回想，')}<span className="k-hl y src-flash">{t('记忆的稳定性都会成倍增长')}</span>{t('。主动回想，比反复重读更有效。')}
+          {t('关掉通知后，')}<span className="k-hl y src-flash">{t('我还在想那条没回的消息')}</span>{t('。我读了三遍，还是没读进去。')}
         </p>
       </div>
       <div className="absolute bottom-[22px] left-[60px] text-[10px]" style={{ color: 'var(--k-label-2)' }}>
@@ -55,10 +55,10 @@ export function SourceJumpMock() {
       <div className="k-card" style={{ left: 120, top: 112, width: 200, boxShadow: 'var(--k-pop-shadow)' }}>
         <div className="ct">
           <i style={{ background: 'var(--a-yellow)' }} />
-          {t('回想的力量')}
+          {t('分心的原因')}
         </div>
         <div className="cx tint-y" style={{ fontSize: 12, lineHeight: '18px' }}>
-          {t('记忆的稳定性都会成倍增长')}
+          {t('我还在想那条没回的消息')}
         </div>
         <span className="go on">
           <I icon={ArrowUpRight} s={13} />
@@ -72,10 +72,10 @@ export function SourceJumpMock() {
 export function OrganizeMiniMock() {
   const { t } = usePreferences()
   const cards = [
-    [t('间隔效应'), 'tint-y', 56],
-    [t('提取练习'), 'tint-g', 96],
-    [t('熟悉感错觉'), 'tint-b', 150],
-    [t('样本量偏小'), 'tint-p', 190],
+    [t('手机提醒'), 'tint-y', 56],
+    [t('未完的事'), 'tint-g', 96],
+    [t('集中回消息'), 'tint-b', 150],
+    [t('复述上一段'), 'tint-p', 190],
   ] as const
   return (
     <div className="k h-full">
@@ -100,11 +100,11 @@ export function OrganizeMiniMock() {
           </g>
         </svg>
         <div className="k-node root" style={{ left: 10, top: 114, height: 32, fontSize: 12, padding: '0 10px', borderRadius: 10, width: 74 }}>
-          {t('写作主题')}
+          {t('专注阅读')}
         </div>
         {[
-          [t('核心论点'), 70],
-          [t('反方证据'), 164],
+          [t('为何分心'), 70],
+          [t('应对办法'), 164],
         ].map(([l, y]) => (
           <div key={l} className="k-node topic org-new" style={{ left: 116, top: (y as number) - 2, height: 28, fontSize: 11.5, padding: '0 8px', width: 98 }}>
             <I icon={Sparkles} s={10} style={{ color: 'var(--k-accent)', marginRight: 4 }} />

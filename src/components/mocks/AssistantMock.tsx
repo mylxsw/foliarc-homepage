@@ -29,7 +29,7 @@ import { PageNav, ReaderToolbar, ToolOrb } from './ReaderBits'
 
 export type AiMode = 'chat' | 'verify'
 
-/** Feature 2: reader + AI assistant panel (features/assistant/widgets). */
+/** reader + AI assistant panel (features/assistant/widgets). */
 export function AssistantMock({ mode }: { mode: AiMode }) {
   const { t } = usePreferences()
   const verify = mode === 'verify'

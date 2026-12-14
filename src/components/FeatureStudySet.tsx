@@ -9,20 +9,9 @@ export function FeatureStudySet() {
   return (
     <div>
       <FeatureHead
-        title={
-          <>
-            {t('几篇相关文章，')}
-            <br />
-            {t('合在一起深入读')}
-          </>
-        }
-        lead={
-          <>
-            {t('从收件箱勾选几篇同主题文章，')}
-            <br className="sm:hidden" />
-            {t('自动归拢到同一个工作区，顺手生成总览脑图。')}
-          </>
-        }
+        step={`03 · ${t('开展研究')}`}
+        title={t('关掉通知，就能专心读书吗？')}
+        lead={t('从收件箱选三篇长文，合成一个专题。一篇说要关掉提醒，另一篇却说静音后依然分心。点开摘录，对照两位作者的经历。')}
       />
       <Reveal className="stage stage-plum">
         <ScaledMock width={1064} height={560} minScale={0.52} focusX={640}>

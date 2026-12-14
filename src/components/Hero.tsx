@@ -1,5 +1,5 @@
 import { usePreferences } from '../lib/preferences'
-import { chineseHero, localize, pageCopy } from '../lib/pages'
+import { chineseHero, localize, productDefinition } from '../lib/pages'
 import { useEffect, useState } from 'react'
 import { ScaledMock } from './ScaledMock'
 import { WaitlistForm } from './WaitlistForm'
@@ -42,8 +42,8 @@ export function Hero() {
             </>
           )}
         </h1>
-        <p className="lead mx-auto mt-[22px] max-w-[700px] text-[19px] max-sm:text-[16px]">
-          {english ? 'Turn highlights into cards, jump back to the source, and ask AI as you read.' : localize(language, pageCopy.home.description)}
+        <p className="lead mx-auto mt-[22px] max-w-[620px] text-[19px] text-balance [word-break:keep-all] wrap-anywhere max-sm:text-[16px]">
+          {localize(language, productDefinition)}
         </p>
         <WaitlistForm id="join" className="mx-auto mt-10 max-sm:mt-8" />
         <p className="mt-[18px] text-[14.5px] text-ink-2 max-sm:text-[13.5px]">
