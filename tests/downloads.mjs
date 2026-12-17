@@ -112,7 +112,7 @@ assert.equal(count('download_events'), 1)
 // local fixture returns the original bytes. Zero requests go to Cloudflare.
 const signed = new URL(download.headers.get('Location'))
 assert.equal(signed.hostname, env.HANDBOOK_R2_ACCOUNT_ID + '.r2.cloudflarestorage.com')
-assert.equal(signed.pathname, '/fixture-bucket/anthropic-ai-agent-engineering-handbook-zh.pdf')
+assert.equal(signed.pathname, '/fixture-bucket/handbooks/anthropic-ai-agent-engineering-handbook-zh/2026-12-8c5cf7b9/handbook-zh.pdf')
 assert.equal(signed.searchParams.get('X-Amz-Expires'), '120')
 const signature = signed.searchParams.get('X-Amz-Signature')
 signed.searchParams.delete('X-Amz-Signature')
@@ -126,9 +126,21 @@ const hmac = (key, value) => createHmac('sha256', key).update(value).digest()
 const signing = scope.split('/').reduce(hmac, 'AWS4' + env.HANDBOOK_R2_SECRET_ACCESS_KEY)
 assert.equal(hmac(signing, ['AWS4-HMAC-SHA256', stamp, scope, hash(canonical)].join('\n')).toString('hex'), signature)
 if (process.env.HANDBOOK_FIXTURE_FILE) {
-  const localObjectFixture = new Response(readFileSync(process.env.HANDBOOK_FIXTURE_FILE))
-  assert.equal(hash(Buffer.from(await localObjectFixture.arrayBuffer())), 'f62cd3f41c8aba30e003d7ffcfcc2ac33bfe5e650a228c721ed9525616ebc210')
-  console.log('Captured mail → explicit POST → independent 120s SigV4 check → fixture PDF SHA-256 matched')
+  const get = new Request(download.headers.get('Location'), { method: 'GET' })
+  const object = new URL(get.url)
+  const fixtureObjects = new Map([[
+    '/fixture-bucket/handbooks/anthropic-ai-agent-engineering-handbook-zh/2026-12-8c5cf7b9/handbook-zh.pdf',
+    process.env.HANDBOOK_FIXTURE_FILE,
+  ]])
+  const file = fixtureObjects.get(object.pathname)
+  const fixtureResponse = file && get.method === 'GET'
+    ? new Response(readFileSync(file), { headers: { 'Content-Type': 'application/pdf' } })
+    : new Response(null, { status: 404 })
+  assert.equal(fixtureResponse.status, 200)
+  const downloaded = Buffer.from(await fixtureResponse.arrayBuffer())
+  assert.equal(downloaded.length, 13724270)
+  assert.equal(hash(downloaded), '8c5cf7b9f82dd28745508678e3bf37caf1a0bdc82227ad25f1ad00d6ea5b4ca2')
+  console.log('Captured mail → explicit POST → independent 120s SigV4 check → mock R2 GET returned the 88-page fixture with matching bytes and SHA-256')
 }
 
 assert.equal((await post(first)).status, 303)
@@ -178,6 +190,7 @@ const subjects = query('download-subjects', 'app', 'app-fixture', now - 500, now
 assert.deepEqual(subjects.map(row => [row.actor_id, row.clicks]), [['app:fixture-two', 1], ['app:fixture-one', 2]])
 assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events WHERE version = 'client-value'").get().n, 0)
 assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events WHERE version = '1.2.3'").get().n, 4)
+assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events WHERE object_type = 'ebook' AND version = '2026-12-8c5cf7b9'").get().n, 5)
 const consented = query('handbook-consented-claims', now - 100, now + 2)
 assert.equal(consented.length, 2)
 const decrypted = spawnSync(process.execPath, [resolve('scripts/ops/open-consented-email.mjs')], {

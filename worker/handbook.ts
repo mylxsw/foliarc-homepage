@@ -24,7 +24,9 @@ export interface HandbookEnv {
 const CLAIM_SECONDS = 24 * 3600
 const RESEND_COOLDOWN = 600
 const DOWNLOAD_SECONDS = 120
-const OBJECT_KEY = 'anthropic-ai-agent-engineering-handbook-zh.pdf'
+const BOOK_ID = 'anthropic-ai-agent-engineering-handbook-zh'
+const BOOK_VERSION = '2026-12-8c5cf7b9'
+const OBJECT_KEY = `handbooks/${BOOK_ID}/${BOOK_VERSION}/handbook-zh.pdf`
 const encoder = new TextEncoder()
 const privateHeaders = {
   'Cache-Control': 'no-store',
@@ -147,7 +149,7 @@ export async function handleHandbookDownload(request: Request, env: HandbookEnv)
     if (!claim) return fail('invalid_or_expired', 410)
     const attempt = downloadAttempt(body?.attemptId)
     const issued = await startDownload(db, {
-      type: 'ebook', object: 'anthropic-ai-agent-engineering-handbook-zh', version: '2026-12', platform: 'pdf',
+      type: 'ebook', object: BOOK_ID, version: BOOK_VERSION, platform: 'pdf',
       attempt, actor: 'handbook:' + claim.recipient_hash, entry: 'handbook-redemption', source: claim.source,
       consentedClaim: claim.consented ? id : undefined,
     })
