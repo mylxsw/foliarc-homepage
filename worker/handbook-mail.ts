@@ -33,7 +33,7 @@ export function resendMailer(apiKey: string, from: string): HandbookMailer {
         'Idempotency-Key': `foliarc-handbook/${id}`,
       },
       body: JSON.stringify({ from, to: [email], subject, text: instructions + '\n\n' + link }),
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(5000),
     })
 
