@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronDown, Languages, Menu, Moon, Sun, X } from 'lucide-react'
 import { usePreferences } from '../lib/preferences'
-import { LANGUAGES, pagePath, type Page } from '../lib/routes'
+import { LANGUAGES, pagePath, type Route } from '../lib/routes'
 import { focusHeroForm } from '../lib/waitlist'
 
 const LINKS = [
@@ -11,14 +11,14 @@ const LINKS = [
   ['#faq', '常见问题'],
 ] as const
 
-function PreferenceControls({ page, mobile = false }: { page: Page | '404'; mobile?: boolean }) {
+function PreferenceControls({ page, mobile = false }: { page: Route['page']; mobile?: boolean }) {
   const { t, language, theme, toggleTheme } = usePreferences()
   const dark = theme === 'dark'
   const Icon = dark ? Sun : Moon
   const toggleLabel = t(dark ? '切换到浅色模式' : '切换到深色模式')
   return (
     <div className={mobile ? 'flex flex-wrap items-center justify-between gap-2' : 'flex shrink-0 items-center gap-1'}>
-      <label className="relative flex h-10 items-center rounded-full text-ink-2 hover:bg-paper-2 hover:text-ink focus-within:bg-paper-2">
+      {page !== 'handbook-redeem' && <label className="relative flex h-10 items-center rounded-full text-ink-2 hover:bg-paper-2 hover:text-ink focus-within:bg-paper-2">
         <Languages className="pointer-events-none absolute left-3 size-4" aria-hidden />
         <select
           aria-label={t('语言')}
@@ -32,7 +32,7 @@ function PreferenceControls({ page, mobile = false }: { page: Page | '404'; mobi
           {LANGUAGES.map(({ code, name, hreflang }) => <option key={code} value={code} lang={hreflang}>{name}</option>)}
         </select>
         <ChevronDown className="pointer-events-none absolute right-3 size-3" aria-hidden />
-      </label>
+      </label>}
       <button
         type="button"
         onClick={toggleTheme}
@@ -47,10 +47,11 @@ function PreferenceControls({ page, mobile = false }: { page: Page | '404'; mobi
   )
 }
 
-export function Navbar({ page }: { page: Page | '404' }) {
+export function Navbar({ page }: { page: Route['page'] }) {
   const { t, language } = usePreferences()
   const home = pagePath('home', language)
   const anchor = (hash: string) => page === 'home' ? hash : home + hash
+  const join = page === 'agent-handbook' ? '#foliarc' : anchor('#join')
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -84,7 +85,7 @@ export function Navbar({ page }: { page: Page | '404' }) {
         <div className="flex items-center gap-1.5 sm:gap-3">
           <div className="hidden lg:block"><PreferenceControls page={page} /></div>
           <a
-            href={anchor('#join')}
+            href={join}
             onClick={(event) => {
               setOpen(false)
               if (page === 'home' && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {

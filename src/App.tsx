@@ -3,6 +3,8 @@ import type { Route } from './lib/routes'
 import { EntityPage } from './components/EntityPage'
 import { WaitlistProvider } from './lib/waitlist'
 import { Navbar } from './components/Navbar'
+import { HandbookPage } from './components/HandbookPage'
+import { HandbookRedeem } from './components/HandbookRedeem'
 import { Hero } from './components/Hero'
 import { Scenarios } from './components/Scenarios'
 import { FeatureReading } from './components/FeatureReading'
@@ -40,7 +42,10 @@ export default function App({ route }: { route: Route }) {
   return (
     <PreferencesProvider language={route.language}>
       <Navbar page={route.page} />
-      {route.page === 'home' ? <HomePage /> : <EntityPage {...route} />}
+      {route.page === 'home' ? <HomePage />
+        : route.page === 'agent-handbook' ? <WaitlistProvider><HandbookPage /></WaitlistProvider>
+        : route.page === 'handbook-redeem' ? <HandbookRedeem />
+        : <EntityPage {...route} />}
       <Footer page={route.page} />
     </PreferencesProvider>
   )

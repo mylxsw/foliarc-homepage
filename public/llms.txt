@@ -53,3 +53,9 @@
 - [Website repository and issues](https://github.com/mylxsw/foliarc-homepage)
 - [XML sitemap](https://foliarc.app/sitemap.xml)
 - [Contact: hello@foliarc.app](mailto:hello@foliarc.app)
+
+## AI Agent engineering handbook
+
+- [简体中文](https://foliarc.app/agent-handbook)
+- [English](https://foliarc.app/en/agent-handbook)
+- [繁體中文](https://foliarc.app/zh-tw/agent-handbook)

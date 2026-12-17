@@ -16,14 +16,32 @@ const htmlSecurity: HeadersInit = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 }
 
+const redemptionCsp = [
+  "default-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "connect-src 'self'",
+  "frame-src 'none'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+].join('; ')
+
+let themeHash: Promise<string> | undefined
+function themeSource() {
+  themeHash ??= crypto.subtle.digest('SHA-256', new TextEncoder().encode(themeBootstrap))
+    .then(digest => "'sha256-" + btoa(String.fromCharCode(...new Uint8Array(digest))) + "'")
+  return themeHash
+}
+
 let csp: Promise<string> | undefined
 function contentSecurityPolicy() {
-  csp ??= crypto.subtle.digest('SHA-256', new TextEncoder().encode(themeBootstrap)).then(digest => {
-    const hash = btoa(String.fromCharCode(...new Uint8Array(digest)))
+  csp ??= themeSource().then(hash => {
     return [
       "default-src 'self'",
       // Cloudflare automatically injects its existing, versioned Web Analytics beacon.
-      `script-src 'self' 'sha256-${hash}' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/ https://challenges.cloudflare.com`,
+      `script-src 'self' ${hash} https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/ https://challenges.cloudflare.com`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data:",
       "connect-src 'self' https://challenges.cloudflare.com",
@@ -60,6 +78,22 @@ export async function serveSite(request: Request, assets: Fetcher) {
     return assets.fetch(new Request(assetUrl, { method, headers }))
   }
 
+  if (route.page === 'handbook-redeem') {
+    const asset = await fetchPage(assetPath(route))
+    if (asset.ok) {
+      const headers = new Headers(asset.headers)
+      for (const [name, value] of Object.entries(htmlSecurity)) headers.set(name, value)
+      headers.set('Content-Security-Policy', redemptionCsp + "; script-src 'self' " + await themeSource())
+      headers.set('Cache-Control', 'no-store, no-transform')
+      headers.set('Referrer-Policy', 'no-referrer')
+      headers.set('X-Robots-Tag', 'noindex, nofollow')
+      headers.delete('ETag')
+      return new Response(asset.body, { status: asset.status, headers })
+    }
+    await asset.body?.cancel()
+    return htmlResponse(await fetchPage(assetPath({ ...route, page: '404' })), 404)
+  }
+
   if (route.page !== '404') {
     return htmlResponse(await fetchPage(assetPath(route), request.headers))
   }
@@ -77,11 +111,12 @@ export async function serveSite(request: Request, assets: Fetcher) {
       const mime = mimeTypes[url.pathname]
       const hashedAsset = /^\/assets\/.+-[\w-]{8,}\.(?:js|css)$/.test(url.pathname)
       const brandImage = /^\/(?:og-image|favicon(?:-\d+x\d+)?|apple-touch-icon|foliarc-icon)\.png$/.test(url.pathname)
-      if (mime || hashedAsset || brandImage) {
+      const handbookImage = /^\/handbook\/(?:cover|p\d+)\.webp$|^\/handbook\/share-og-1200x630-(?:zh|en|zhtw)\.png$/.test(url.pathname)
+      if (mime || hashedAsset || brandImage || handbookImage) {
         const headers = new Headers(asset.headers)
         if (mime) headers.set('Content-Type', mime)
         if (hashedAsset) headers.set('Cache-Control', 'public, max-age=31536000, immutable')
-        if (brandImage) headers.set('Cache-Control', 'public, max-age=604800')
+        if (brandImage || handbookImage) headers.set('Cache-Control', 'public, max-age=604800')
         return new Response(asset.body, { status: asset.status, headers })
       }
       return asset

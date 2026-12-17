@@ -19,7 +19,8 @@ const lastModified = {
   faq: '2026-12-14',
   'what-is-foliarc': '2026-12-14',
   about: '2026-12-03',
-  privacy: '2026-12-03',
+  privacy: '2026-12-17',
+  'agent-handbook': '2026-12-17',
   terms: '2026-12-03',
 }
 
@@ -31,7 +32,7 @@ function escape(value: string) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 }
 
-function alternates(page: Exclude<Route['page'], '404'>) {
+function alternates(page: Exclude<Route['page'], '404' | 'handbook-redeem'>) {
   return [
     ...LANGUAGES.map(({ code, hreflang }) => ({ hreflang, href: ORIGIN + pagePath(page, code) })),
     { hreflang: 'x-default', href: ORIGIN + pagePath(page, 'zh-CN') },
@@ -96,8 +97,11 @@ function renderHead(route: Route) {
     meta('name', 'description', description),
     `<link rel="modulepreload" href="${escape(entry!)}" crossorigin />`,
   ]
-  if (page === '404') return [...common, meta('name', 'robots', 'noindex')].join('\n    ')
+  if (page === '404' || page === 'handbook-redeem') return [...common, meta('name', 'robots', 'noindex')].join('\n    ')
 
+  const shareImage = page === 'agent-handbook'
+    ? ORIGIN + '/handbook/share-og-1200x630-' + ({ 'zh-CN': 'zh', en: 'en', 'zh-TW': 'zhtw' } as const)[language] + '.png'
+    : image
   const canonical = ORIGIN + pagePath(page, language)
   const { ogLocale } = localeFor(language)
   return [
@@ -111,18 +115,18 @@ function renderHead(route: Route) {
     meta('property', 'og:url', canonical),
     meta('property', 'og:title', title),
     meta('property', 'og:description', description),
-    meta('property', 'og:image', image),
+    meta('property', 'og:image', shareImage),
     meta('property', 'og:image:width', '1200'),
     meta('property', 'og:image:height', '630'),
     meta('name', 'twitter:card', 'summary_large_image'),
     meta('name', 'twitter:title', title),
     meta('name', 'twitter:description', description),
-    meta('name', 'twitter:image', image),
-    `<script type="application/ld+json">${graph(route, description)}</script>`,
+    meta('name', 'twitter:image', shareImage),
+    ...(page === 'agent-handbook' ? [] : [`<script type="application/ld+json">${graph(route, description)}</script>`]),
   ].join('\n    ')
 }
 
-for (const route of [...PUBLISHED_ROUTES, ...LANGUAGES.map(({ code: language }) => ({ page: '404' as const, language }))]) {
+for (const route of [...PUBLISHED_ROUTES, ...LANGUAGES.flatMap(({ code: language }) => ([{ page: '404' as const, language }, { page: 'handbook-redeem' as const, language }]))]) {
   const path = join(output, assetPath(route))
   const body = renderToString(<App route={route} />)
   const html = template.replace('<html lang="zh-Hans">', `<html lang="${localeFor(route.language).hreflang}">`)
@@ -146,4 +150,4 @@ if (process.argv.includes('--write-sitemap')) {
   writeFileSync(join(output, 'sitemap.xml'), sitemap)
 }
 assert.equal(readFileSync('public/sitemap.xml', 'utf8'), sitemap, 'Refresh public/sitemap.xml with npm run sitemap')
-console.log(`Pre-rendered ${PUBLISHED_ROUTES.length} pages and 3 localized 404 templates.`)
+console.log(`Pre-rendered ${PUBLISHED_ROUTES.length} public pages plus localized redemption and 404 templates.`)

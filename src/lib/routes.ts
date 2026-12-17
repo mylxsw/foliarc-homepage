@@ -9,19 +9,21 @@ export const LANGUAGES = [
 ] as const
 
 export type Language = typeof LANGUAGES[number]['code']
-export const PAGES = ['home', 'what-is-foliarc', 'faq', 'about', 'privacy', 'terms'] as const
+export const PAGES = ['home', 'what-is-foliarc', 'faq', 'about', 'privacy', 'terms', 'agent-handbook'] as const
 export type Page = typeof PAGES[number]
-export type Route = { language: Language; page: Page | '404' }
+export type Route = { language: Language; page: Page | 'handbook-redeem' | '404' }
 
 export function localeFor(language: Language) {
   return LANGUAGES.find(item => item.code === language)!
 }
 
-export function pagePath(page: Page, language: Language) {
+export function pagePath(page: Page | 'handbook-redeem', language: Language) {
+  if (page === 'handbook-redeem') return localeFor(language).prefix + '/handbook/redeem'
   return localeFor(language).prefix + (page === 'home' ? '/' : '/' + page)
 }
 
 export function assetPath({ page, language }: Route) {
+  if (page === 'handbook-redeem') return pagePath(page, language) + '.html'
   return localeFor(language).prefix + '/' + (page === 'home' ? 'index' : page) + '.html'
 }
 
@@ -32,6 +34,8 @@ export const PUBLISHED_ROUTES = LANGUAGES.flatMap(({ code: language }) =>
 export function routeFor(path: string): Route {
   const match = PUBLISHED_ROUTES.find(route => route.path === path)
   if (match) return match
+  const redeemLanguage = LANGUAGES.find(({ code }) => pagePath('handbook-redeem', code) === path)?.code
+  if (redeemLanguage) return { page: 'handbook-redeem', language: redeemLanguage }
   const [, prefix] = path.split('/')
   const language = LANGUAGES.find(item => item.prefix === '/' + prefix)?.code ?? 'zh-CN'
   return { page: '404', language }

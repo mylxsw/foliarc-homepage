@@ -12,7 +12,7 @@ export function Footer({ page }: Pick<Route, 'page'>) {
           Foliarc
         </a>
         <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-2" aria-label={localize(language, ['页脚导航', 'Footer navigation', '頁尾導覽'])}>
-          {PAGES.filter(item => item !== 'home').map(item => (
+          {PAGES.filter(item => item !== 'home' && item !== 'agent-handbook').map(item => (
             <a key={item} href={pagePath(item, language)} className="hover:text-ink" aria-current={page === item ? 'page' : undefined}>
               {localize(language, pageCopy[item].label)}
             </a>
