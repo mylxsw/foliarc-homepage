@@ -98,12 +98,19 @@ export async function handleHandbookClaim(request: Request, env: HandbookEnv) {
       : null
     // D1 executes the conditional insert and lookup atomically. A transient mail
     // failure can retry the same claim inside the cooldown using provider idempotency.
-    const [, lookup] = await db.batch<Claim>([
+    // A refusal wins for the entire cooldown, even when a claim was accepted
+    // or another submission is still sending. An opt-in cannot attach to a
+    // link originally requested without consent. The mail payload stays stable.
+    const [, , lookup] = await db.batch<Claim>([
       db.prepare(`
         INSERT INTO handbook_claims (id, recipient_hash, locale, source, created_at, email_encrypted)
         SELECT ?1, ?2, ?3, ?4, ?5, ?7
         WHERE NOT EXISTS (SELECT 1 FROM handbook_claims WHERE recipient_hash = ?2 AND created_at > ?6)
       `).bind(crypto.randomUUID(), recipient, language, downloadSource(body.source), now, recent, encrypted),
+      db.prepare(`
+        UPDATE handbook_claims SET email_encrypted = NULL
+        WHERE recipient_hash = ?1 AND created_at > ?2 AND ?3 = 0 AND email_encrypted IS NOT NULL
+      `).bind(recipient, recent, body.emailLookupConsent === true ? 1 : 0),
       db.prepare(`
         SELECT id, locale, mail_accepted_at FROM handbook_claims
         WHERE recipient_hash = ?1 AND created_at > ?2 ORDER BY created_at DESC LIMIT 1
@@ -160,6 +167,9 @@ export async function handleHandbookDownload(request: Request, env: HandbookEnv)
     const signed = await client.sign(url, { method: 'GET', aws: { signQuery: true } })
 
     await issued()
+    // Browser clients explicitly ask for JSON then start a top-level GET.
+    // A cross-origin POST redirect can be blocked by the site's form-action CSP.
+    if (request.headers.get('Accept') === 'application/json') return json({ url: signed.url }, 200)
     return downloadRedirect(signed.url)
   } catch {
     return fail('unavailable', 503)

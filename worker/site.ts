@@ -1,4 +1,4 @@
-import { assetPath, pagePath, routeFor } from '../src/lib/routes'
+import { LANGUAGES, assetPath, pagePath, routeFor } from '../src/lib/routes'
 import { themeBootstrap } from '../src/lib/theme'
 
 const mimeTypes: Readonly<Record<string, string>> = {
@@ -15,6 +15,22 @@ const htmlSecurity: HeadersInit = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 }
+
+const redemptionPages = new Map(LANGUAGES.map(({ prefix }) => [
+  prefix + '/handbook/redeem', prefix + '/handbook/redeem.html',
+]))
+const redemptionCsp = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "connect-src 'self'",
+  "frame-src 'none'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+].join('; ')
 
 let csp: Promise<string> | undefined
 function contentSecurityPolicy() {
@@ -58,6 +74,22 @@ export async function serveSite(request: Request, assets: Fetcher) {
   const fetchPage = (path: string, headers?: Headers) => {
     const assetUrl = new URL(path, url)
     return assets.fetch(new Request(assetUrl, { method, headers }))
+  }
+
+  const redemption = redemptionPages.get(url.pathname)
+  if (redemption) {
+    const asset = await fetchPage(redemption)
+    if (asset.ok) {
+      const headers = new Headers(asset.headers)
+      for (const [name, value] of Object.entries(htmlSecurity)) headers.set(name, value)
+      headers.set('Content-Security-Policy', redemptionCsp)
+      headers.set('Cache-Control', 'no-store, no-transform')
+      headers.set('Referrer-Policy', 'no-referrer')
+      headers.set('X-Robots-Tag', 'noindex, nofollow')
+      headers.delete('ETag')
+      return new Response(asset.body, { status: asset.status, headers })
+    }
+    await asset.body?.cancel()
   }
 
   if (route.page !== '404') {

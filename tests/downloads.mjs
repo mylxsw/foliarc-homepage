@@ -204,3 +204,79 @@ await worker.scheduled({}, env)
 assert.equal(query('handbook-consented-claims', now - 100, now + 2).length, 0)
 assert.equal(count('download_events'), 10)
 console.log('PASS: validation, cooldown, abuse limits, mail retry, scanner GET, expiry, repeated click, version, attribution, consent, retention, and waitlist isolation')
+
+assert.deepEqual(query('download-breakdown', 'ebook', ebook, now - 100, now + 2), [
+  { platform: 'pdf', source: 'x', clicks: 5, identified_subjects: 2, anonymous_clicks: 0, links_issued: 5 },
+])
+assert.deepEqual(query('download-breakdown', 'app', 'app-fixture', now - 500, now + 2), [
+  { platform: 'macos', source: 'direct', clicks: 4, identified_subjects: 2, anonymous_clicks: 1, links_issued: 4 },
+])
+
+// A failed opt-in cannot confer consent on a retry that declines it.
+const refusal = { ...userOne, locale: 'zh-CN', emailLookupConsent: false }
+const privacyIP = '192.0.2.12'
+rejectNext = true
+assert.equal((await perform(claimPath, userOne, privacyIP)).status, 503)
+assert.equal((await perform(claimPath, refusal, privacyIP)).status, 202)
+const sentAfterDecline = capture.size
+assert.equal((await post(redeem(userOne.email), randomUUID())).status, 303)
+assert.equal(query('handbook-consented-claims', now - 100, now + 180).length, 0)
+assert.equal((await perform(claimPath, userOne, privacyIP)).status, 202)
+assert.equal(capture.size, sentAfterDecline)
+assert.equal((await post(redeem(userOne.email), randomUUID())).status, 303)
+assert.equal(query('handbook-consented-claims', now - 100, now + 180).length, 0)
+
+// Concurrent differing requests use one accepted provider idempotency key.
+// A refusal also applies if an accepted opt-in already exists in the window.
+const concurrentOptIn = { ...userOne, email: 'concurrent@example.test' }
+const concurrentDecline = { ...concurrentOptIn, emailLookupConsent: false }
+const beforeConcurrent = capture.size
+await Promise.all([
+  perform(claimPath, concurrentOptIn, '192.0.2.13'),
+  perform(claimPath, concurrentDecline, '192.0.2.14'),
+])
+assert.equal(capture.size, beforeConcurrent + 1)
+assert.equal((await post(redeem(concurrentOptIn.email), randomUUID())).status, 303)
+assert.equal(query('handbook-consented-claims', now - 100, now + 180).length, 0)
+
+const laterOptIn = { ...userOne, email: 'later@example.test' }
+const laterDecline = { ...laterOptIn, emailLookupConsent: false }
+assert.equal((await perform(claimPath, laterDecline, '192.0.2.15')).status, 202)
+assert.equal((await post(redeem(laterOptIn.email), randomUUID())).status, 303)
+sql.exec('UPDATE handbook_claims SET created_at = unixepoch() - 601')
+assert.equal((await perform(claimPath, laterOptIn, '192.0.2.15')).status, 202)
+const later = redeem(laterOptIn.email)
+assert.equal((await post(later, randomUUID())).status, 303)
+assert.equal(query('handbook-consented-claims', now - 100, now + 180)[0].clicks, 1)
+const acceptedCount = capture.size
+assert.equal((await perform(claimPath, laterDecline, '192.0.2.15')).status, 202)
+assert.equal(capture.size, acceptedCount)
+assert.equal(query('handbook-consented-claims', now - 100, now + 180).length, 0)
+assert.equal((await post(later, randomUUID())).status, 303)
+assert.equal(query('handbook-consented-claims', now - 100, now + 180).length, 0)
+
+// The site's dedicated response excludes the analytics origin, keeps form-action
+// same-origin, and offers JSON issuance for a browser-driven top-level GET.
+const assets = { fetch: async () => new Response('<button>Download fixture</button>', {
+  headers: { 'Content-Type': 'text/html; charset=utf-8', ETag: 'fixture' },
+}) }
+const privatePage = await worker.fetch(new Request(origin + '/en/handbook/redeem'), { ...env, ASSETS: assets }, {})
+assert.equal(privatePage.status, 200)
+assert.equal(privatePage.headers.get('cache-control'), 'no-store, no-transform')
+assert.equal(privatePage.headers.get('referrer-policy'), 'no-referrer')
+assert.equal(privatePage.headers.get('etag'), null)
+assert.match(privatePage.headers.get('content-security-policy'), /form-action 'self'/)
+assert.doesNotMatch(privatePage.headers.get('content-security-policy'), /cloudflareinsights/)
+const browserPost = request(downloadPath, { token: later.hash.slice(1), attemptId: randomUUID() })
+browserPost.headers.set('Accept', 'application/json')
+const browserIssue = await worker.fetch(browserPost, env, {})
+assert.equal(browserIssue.status, 200)
+assert.match((await browserIssue.json()).url, /\.r2\.cloudflarestorage\.com\//)
+
+const retained = count('download_events')
+sql.exec("UPDATE download_events SET clicked_at = unixepoch() - 91 * 86400 WHERE actor_id = 'app:fixture-two'")
+sql.exec('UPDATE handbook_claims SET created_at = unixepoch() - 8 * 86400')
+await worker.scheduled({}, env)
+assert.equal(count('download_events'), retained - 1)
+assert.equal(count('handbook_claims'), 0)
+console.log('PASS: consent refusal on failed, accepted, and concurrent claims; scoped lists, grouped statistics, private site headers, JSON issuance, and 7/90-day cleanup')
