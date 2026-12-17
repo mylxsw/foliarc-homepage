@@ -23,10 +23,15 @@ type DownloadEvent = {
 }
 
 export async function startDownload(db: D1Database | undefined, event: DownloadEvent) {
+  // Resolve the opt-in at insert time so a concurrent withdrawal wins.
+  const consentedClaim = event.consentedClaim
+    ? '(SELECT id FROM handbook_claims WHERE id = ?9 AND email_encrypted IS NOT NULL)'
+    : '?9'
   try {
     await db?.prepare(`
       INSERT INTO download_events (object_type, object_id, version, platform, attempt_id, actor_id, entry, source, consented_claim_id, clicked_at)
-      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, unixepoch())
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8,
+        ${consentedClaim}, unixepoch())
       ON CONFLICT (object_type, object_id, version, platform, attempt_id) DO NOTHING
     `).bind(event.type, event.object, event.version, event.platform, event.attempt, event.actor, event.entry, event.source, event.consentedClaim ?? null).run()
   } catch {

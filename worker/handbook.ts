@@ -113,7 +113,7 @@ export async function handleHandbookClaim(request: Request, env: HandbookEnv) {
     // A refusal wins for the entire cooldown, even when a claim was accepted
     // or another submission is still sending. An opt-in cannot attach to a
     // link originally requested without consent. The mail payload stays stable.
-    const [, , lookup] = await db.batch<Claim>([
+    const [, , , lookup] = await db.batch<Claim>([
       db.prepare(`
         INSERT INTO handbook_claims (id, recipient_hash, locale, source, created_at, email_encrypted)
         SELECT ?1, ?2, ?3, ?4, ?5, ?7
@@ -122,6 +122,12 @@ export async function handleHandbookClaim(request: Request, env: HandbookEnv) {
       db.prepare(`
         UPDATE handbook_claims SET email_encrypted = NULL
         WHERE recipient_hash = ?1 AND created_at > ?2 AND ?3 = 0 AND email_encrypted IS NOT NULL
+      `).bind(recipient, recent, body.emailLookupConsent === true ? 1 : 0),
+      db.prepare(`
+        UPDATE download_events SET consented_claim_id = NULL
+        WHERE object_type = 'ebook' AND ?3 = 0 AND consented_claim_id IN (
+          SELECT id FROM handbook_claims WHERE recipient_hash = ?1 AND created_at > ?2
+        )
       `).bind(recipient, recent, body.emailLookupConsent === true ? 1 : 0),
       db.prepare(`
         SELECT id, locale, mail_accepted_at FROM handbook_claims
@@ -162,14 +168,14 @@ export async function handleHandbookDownload(request: Request, env: HandbookEnv)
     }
 
     const claim = await db.prepare(`
-      SELECT recipient_hash, source, email_encrypted IS NOT NULL AS consented FROM handbook_claims WHERE id = ?1 AND created_at > ?2
+      SELECT source, email_encrypted IS NOT NULL AS consented FROM handbook_claims WHERE id = ?1 AND created_at > ?2
     `).bind(id, Math.floor(Date.now() / 1000) - CLAIM_SECONDS)
-      .first<{ recipient_hash: string; consented: number; source: ReturnType<typeof downloadSource> }>()
+      .first<{ consented: number; source: ReturnType<typeof downloadSource> }>()
     if (!claim) return fail('invalid_or_expired', 410)
     const attempt = downloadAttempt(body?.attemptId)
     const issued = await startDownload(db, {
       type: 'ebook', object: BOOK_ID, version: BOOK_VERSION, platform: 'pdf',
-      attempt, actor: 'handbook:' + claim.recipient_hash, entry: 'handbook-redemption', source: claim.source,
+      attempt, actor: 'handbook-claim:' + await mac(key, 'download-claim:' + id), entry: 'handbook-redemption', source: claim.source,
       consentedClaim: claim.consented ? id : undefined,
     })
 

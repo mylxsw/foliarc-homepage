@@ -16,7 +16,22 @@ const { default: worker } = await import('../worker/index.ts')
 const { handleAppDownload } = await import('../worker/app-download.ts')
 const sql = new DatabaseSync(':memory:')
 sql.exec('PRAGMA foreign_keys = ON')
-for (const path of readdirSync('migrations').sort()) sql.exec(readFileSync('migrations/' + path, 'utf8'))
+for (const path of readdirSync('migrations').sort()) {
+  if (path.startsWith('0005')) {
+    sql.exec(`
+      INSERT INTO handbook_claims (id, recipient_hash, locale, source, created_at)
+      VALUES ('legacy-claim', 'legacy-digest', 'en', 'direct', unixepoch());
+      INSERT INTO download_events
+      (object_type, object_id, version, platform, attempt_id, actor_id, entry, source, consented_claim_id, clicked_at)
+      VALUES ('ebook', 'legacy', '1', 'pdf', 'legacy-book', 'handbook:legacy-digest', 'handbook-redemption', 'direct', 'legacy-claim', unixepoch()),
+             ('app', 'legacy', '1', 'linux', 'legacy-app', 'app:legacy', 'app-page', 'direct', NULL, unixepoch());
+    `)
+  }
+  sql.exec(readFileSync('migrations/' + path, 'utf8'))
+}
+assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events WHERE object_type = 'ebook' AND actor_id IS NULL AND consented_claim_id IS NULL").get().n, 1)
+assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events WHERE object_type = 'app' AND actor_id = 'app:legacy'").get().n, 1)
+sql.exec("DELETE FROM download_events WHERE object_id = 'legacy'; DELETE FROM handbook_claims WHERE id = 'legacy-claim';")
 
 // Execute the actual migration SQL through a local SQLite adapter for D1.
 function prepare(query, params = []) {
@@ -180,7 +195,7 @@ const now = Math.ceil(Date.now() / 1000)
 sql.exec("UPDATE download_events SET clicked_at = clicked_at - 200 WHERE actor_id = 'app:fixture-two'")
 const ebook = 'anthropic-ai-agent-engineering-handbook-zh'
 assert.deepEqual(query('download-summary', 'ebook', ebook, now - 100, now + 2), [
-  { clicks: 5, identified_subjects: 2, anonymous_clicks: 0, links_issued: 5 },
+  { clicks: 5, identified_subjects: 3, anonymous_clicks: 0, links_issued: 5 },
 ])
 assert.deepEqual(query('download-summary', 'app', 'app-fixture', now - 100, now + 2), [
   { clicks: 3, identified_subjects: 1, anonymous_clicks: 1, links_issued: 3 },
@@ -210,7 +225,7 @@ assert.equal(count('download_events'), 10)
 console.log('PASS: validation, cooldown, abuse limits, mail retry, scanner GET, expiry, repeated click, version, attribution, consent, retention, and waitlist isolation')
 
 assert.deepEqual(query('download-breakdown', 'ebook', ebook, now - 100, now + 2), [
-  { platform: 'pdf', source: 'x', clicks: 5, identified_subjects: 2, anonymous_clicks: 0, links_issued: 5 },
+  { platform: 'pdf', source: 'x', clicks: 5, identified_subjects: 3, anonymous_clicks: 0, links_issued: 5 },
 ])
 assert.deepEqual(query('download-breakdown', 'app', 'app-fixture', now - 500, now + 2), [
   { platform: 'macos', source: 'direct', clicks: 4, identified_subjects: 2, anonymous_clicks: 1, links_issued: 4 },
@@ -246,15 +261,26 @@ assert.equal(query('handbook-consented-claims', now - 100, now + 180).length, 0)
 const laterOptIn = { ...userOne, email: 'later@example.test' }
 const laterDecline = { ...laterOptIn, emailLookupConsent: false }
 assert.equal((await perform(claimPath, laterDecline, '192.0.2.15')).status, 202)
-assert.equal((await post(redeem(laterOptIn.email), randomUUID())).status, 303)
+const declinedAttempt = randomUUID()
+assert.equal((await post(redeem(laterOptIn.email), declinedAttempt)).status, 303)
 sql.exec('UPDATE handbook_claims SET created_at = unixepoch() - 601')
 assert.equal((await perform(claimPath, laterOptIn, '192.0.2.15')).status, 202)
 const later = redeem(laterOptIn.email)
-assert.equal((await post(later, randomUUID())).status, 303)
+const optedInAttempt = randomUUID()
+assert.equal((await post(later, optedInAttempt)).status, 303)
+assert.equal((await post(later, optedInAttempt)).status, 303)
+const lookupEvent = sql.prepare('SELECT actor_id, consented_claim_id FROM download_events WHERE attempt_id = ?')
+const declinedEvent = lookupEvent.get(declinedAttempt)
+const optedInEvent = lookupEvent.get(optedInAttempt)
+assert.equal(declinedEvent.consented_claim_id, null)
+assert.ok(optedInEvent.consented_claim_id)
+assert.notEqual(declinedEvent.actor_id, optedInEvent.actor_id)
+assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events e JOIN handbook_claims c ON e.actor_id = 'handbook:' || c.recipient_hash").get().n, 0)
 assert.equal(query('handbook-consented-claims', now - 100, now + 180)[0].clicks, 1)
 const acceptedCount = capture.size
 assert.equal((await perform(claimPath, laterDecline, '192.0.2.15')).status, 202)
 assert.equal(capture.size, acceptedCount)
+assert.equal(lookupEvent.get(optedInAttempt).consented_claim_id, null)
 assert.equal(query('handbook-consented-claims', now - 100, now + 180).length, 0)
 assert.equal((await post(later, randomUUID())).status, 303)
 assert.equal(query('handbook-consented-claims', now - 100, now + 180).length, 0)
@@ -283,6 +309,10 @@ sql.exec('UPDATE handbook_claims SET created_at = unixepoch() - 8 * 86400')
 await worker.scheduled({}, env)
 assert.equal(count('download_events'), retained - 1)
 assert.equal(count('handbook_claims'), 0)
+assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM download_events WHERE consented_claim_id IS NOT NULL').get().n, 0)
+assert.equal(lookupEvent.get(declinedAttempt).actor_id, declinedEvent.actor_id)
+assert.equal(lookupEvent.get(optedInAttempt).actor_id, optedInEvent.actor_id)
+console.log('PASS: legacy ebook digest removed, app actor preserved, same attempt deduplicated, separate claim actors across cooldown, withdrawal detached, and cleanup preserved unlinked click groups')
 console.log('PASS: consent refusal on failed, accepted, and concurrent claims; scoped lists, grouped statistics, private site headers, JSON issuance, and 7/90-day cleanup')
 
 await worker.scheduled({}, { ...env, HANDBOOK_ENABLED: undefined })

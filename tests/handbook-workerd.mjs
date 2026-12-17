@@ -9,6 +9,7 @@ const bundle = await build({
 })
 const inbox = new Map()
 let mailRequests = 0
+const closed = process.env.HANDBOOK_TEST_CLOSED === '1'
 const miniflare = new Miniflare(convertV4MiniflareOptions({
   modules: true,
   script: bundle.outputFiles[0].text,
@@ -17,7 +18,7 @@ const miniflare = new Miniflare(convertV4MiniflareOptions({
   d1Databases: ['DB'],
   serviceBindings: { ASSETS: serveBrowserAssets },
   bindings: {
-    HANDBOOK_ENABLED: 'true', TURNSTILE_SECRET_KEY: 'test-captcha',
+    HANDBOOK_ENABLED: closed ? 'false' : 'true', TURNSTILE_SECRET_KEY: 'test-captcha',
     HANDBOOK_EMAIL_KEY: 'ef'.repeat(32),
     HANDBOOK_TOKEN_SECRET: 'test-token-secret-at-least-32-bytes',
     HANDBOOK_RESEND_API_KEY: 'test-mail-key', HANDBOOK_MAIL_FROM: 'books@example.test',
@@ -54,23 +55,37 @@ try {
     body: JSON.stringify({ email: 'reader@example.test', turnstileToken: 'test-token', downloadNotice: true }),
   })
 
-  const rejected = await submit()
-  assert.equal(rejected.status, 503)
-  assert.equal((await rejected.json()).error, 'mail_unavailable')
-  assert.equal(mailRequests, 1)
-  const accepted = await submit()
-  assert.equal(accepted.status, 202)
-  assert.equal((await accepted.json()).status, 'accepted')
-  assert.equal(mailRequests, 2)
-  assert.equal(await db.prepare('SELECT COUNT(*) AS n FROM handbook_claims WHERE mail_accepted_at IS NOT NULL').first('n'), 1)
-  console.log('PASS: workerd returned 503 on mail redirect without following it, then accepted the retry in D1')
+  const status = await miniflare.dispatchFetch('https://foliarc.app/api/handbook/status')
+  assert.deepEqual(await status.json(), { available: !closed })
+  if (closed) {
+    const rejected = await submit()
+    assert.equal(rejected.status, 503)
+    assert.equal((await rejected.json()).error, 'unavailable')
+    assert.equal(mailRequests, 0)
+    assert.equal(await db.prepare('SELECT COUNT(*) AS n FROM handbook_claims').first('n'), 0)
+    console.log('PASS: closed Worker status, claim unavailable, no mail and no claim writes')
+  } else {
+    const rejected = await submit()
+    assert.equal(rejected.status, 503)
+    assert.equal((await rejected.json()).error, 'mail_unavailable')
+    assert.equal(mailRequests, 1)
+    const accepted = await submit()
+    assert.equal(accepted.status, 202)
+    assert.equal((await accepted.json()).status, 'accepted')
+    assert.equal(mailRequests, 2)
+    assert.equal(await db.prepare('SELECT COUNT(*) AS n FROM handbook_claims WHERE mail_accepted_at IS NOT NULL').first('n'), 1)
+    console.log('PASS: workerd returned 503 on mail redirect without following it, then accepted the retry in D1')
+  }
   if (process.env.HANDBOOK_SITE_CHECK || process.env.HANDBOOK_BROWSER_DRIVER) {
-    for (const [prefix, lang, share] of [['', 'zh-Hans', 'zh'], ['/en', 'en', 'en'], ['/zh-tw', 'zh-Hant', 'zhtw']]) {
+    for (const [prefix, lang] of [['', 'zh-Hans'], ['/en', 'en'], ['/zh-tw', 'zh-Hant']]) {
       const landing = await miniflare.dispatchFetch('https://foliarc.app' + prefix + '/agent-handbook')
       assert.equal(landing.status, 200)
       const html = await landing.text()
       assert.ok(html.includes('<html lang="' + lang + '"'))
-      assert.ok(html.includes('/handbook/share-og-1200x630-' + share + '.png'))
+      assert.doesNotMatch(html, /免费领取|免費領取|leave your email|handbook-email|emailLookupConsent/i)
+      assert.doesNotMatch(html, /share-og-1200x630/)
+      assert.match(html, /\/og-image\.png/)
+      assert.doesNotMatch(html, /action="\/api\/handbook\/claim"/)
       assert.equal((html.match(/class="ch"/g) ?? []).length, 20)
       const module = html.match(/<script\b[^>]*type="module"[^>]*src="([^"]+)"/)?.[1]
       assert.ok(module)
@@ -91,7 +106,8 @@ try {
     console.log('PASS: workerd served the three prerendered routes, client modules, original-page image, share metadata and private headers')
   }
   if (process.env.HANDBOOK_BROWSER_DRIVER) {
-    await verifyBrowser(miniflare, email => inbox.get(email))
+    await verifyBrowser(miniflare, email => inbox.get(email), { closed })
+    if (closed) assert.equal(mailRequests, 0)
   }
 } finally {
   await miniflare.dispose()

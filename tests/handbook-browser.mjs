@@ -33,7 +33,7 @@ window.turnstile = {
 
 // Drive the built site over a loopback HTTP socket so the browser receives
 // the real Worker response headers. Browser routing only mocks external hosts.
-export async function verifyBrowser(miniflare, getCapturedMail) {
+export async function verifyBrowser(miniflare, getCapturedMail, { closed = false } = {}) {
   let fixtureOrigin
   const server = createServer(async (incoming, outgoing) => {
     const url = new URL(incoming.url, fixtureOrigin)
@@ -119,6 +119,32 @@ export async function verifyBrowser(miniflare, getCapturedMail) {
     const tab = await context.newPage()
     tab.setDefaultTimeout(15000)
     tab.setDefaultNavigationTimeout(45000)
+    if (closed || process.env.HANDBOOK_BROWSER_AVAILABILITY_ONLY) {
+      const updated = tab.waitForResponse(response => response.url().endsWith('/api/handbook/status'))
+      await tab.goto(fixtureOrigin + '/en/agent-handbook', { waitUntil: 'domcontentloaded' })
+      assert.deepEqual(await (await updated).json(), { available: !closed })
+      assert.equal(await tab.locator('#contents .ch').count(), 20)
+      assert.ok(await tab.locator('#pages img').count())
+      assert.equal(await tab.locator('#foliarc form input[type=email]').isEnabled(), true)
+      if (closed) {
+        await tab.getByText('Handbook requests are currently unavailable.').waitFor()
+        assert.equal(await tab.locator('#claim input, #claim button').count(), 0)
+        await tab.getByRole('button', { name: 'View the cover' }).click()
+        assert.equal(await tab.getByRole('dialog').getByRole('link', { name: 'Contents' }).count(), 1)
+        await tab.keyboard.press('Escape')
+        await tab.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+        if (evidence) await tab.screenshot({ path: resolve(evidence, 'handbook-closed-en-mobile.png'), fullPage: true })
+        console.log('PASS: closed browser has the notice, original pages, contents and independent waitlist with no claim controls')
+      } else {
+        await tab.locator('#handbook-email').fill('availability@example.test')
+        await tab.getByRole('button', { name: 'Email me the PDF' }).click()
+        await tab.getByText('Check your inbox', { exact: true }).waitFor()
+        assert.ok(getCapturedMail('availability@example.test'))
+        console.log('PASS: enabled browser renders the form and accepts a mocked claim')
+      }
+      await context.close()
+      return
+    }
     const locales = process.env.HANDBOOK_BROWSER_INTERACTIONS_ONLY
       ? []
       : [['zh', ''], ['en', '/en'], ['zhtw', '/zh-tw']]

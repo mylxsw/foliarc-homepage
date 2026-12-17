@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { LoaderCircle, Mail } from 'lucide-react'
 import { isValidEmail, normalizeEmail } from '../../worker/email'
 import { handbookCopy } from '../lib/handbook'
@@ -27,7 +27,6 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
   const [waitlistError, setWaitlistError] = useState<WaitlistError>()
   const waitlistChallenge = useRef<HTMLDivElement>(null)
   const copy = (key: keyof typeof handbookCopy) => localize(language, handbookCopy[key])
-  const [available, setAvailable] = useState<boolean>()
   const [email, setEmail] = useState('')
   const claimEmail = normalizeEmail(email)
   const joined = (waitlist.status === 'joined' || waitlist.status === 'already_joined')
@@ -42,20 +41,9 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
   const errorId = useId()
   const noticeId = useId()
 
-  useEffect(() => {
-    const abort = new AbortController()
-    fetch('/api/handbook/status', { signal: abort.signal })
-      .then(async response => {
-        const result = response.ok && await response.json()
-        setAvailable(result?.available === true)
-      })
-      .catch(() => { if (!abort.signal.aborted) setAvailable(false) })
-    return () => abort.abort()
-  }, [])
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!available || inflight.current) return
+    if (inflight.current) return
     const value = claimEmail
     if (!isValidEmail(value)) {
       setError('invalid_email')
@@ -161,13 +149,12 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
               onChange={event => { setEmail(event.target.value); setError(undefined) }}
               className="h-full min-w-0 flex-1 px-1 text-base outline-none placeholder:text-ink-3" />
             <input name="company" tabIndex={-1} autoComplete="off" aria-hidden className="absolute h-px w-px opacity-0" />
-            <button className="btn-primary h-11 shrink-0 px-4 text-sm max-[400px]:px-2.5" type="submit" disabled={!available || busy}>
+            <button className="btn-primary h-11 shrink-0 px-4 text-sm max-[400px]:px-2.5" type="submit" disabled={busy}>
               {busy ? <LoaderCircle className="size-4 animate-spin" aria-label={copy('sending')} /> : copy('cta')}
             </button>
           </div>
           <div ref={challenge} />
           {error && <p id={errorId} className="mt-2 text-sm text-critical" role="alert">{localize(language, claimErrors[error])}</p>}
-          {available === false && <p className="mt-2 text-sm text-ink-2" role="status">{localize(language, claimErrors.unavailable)}</p>}
           <label className="mt-3 flex items-start gap-2 text-sm">
             <input className="mt-0.5 size-4 shrink-0 accent-brand-fill" type="checkbox" checked={consent} disabled={busy}
               onChange={event => setConsent(event.target.checked)} />
@@ -181,9 +168,9 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
           </label>
           <p id={noticeId} className="mt-2 text-[13px] text-ink-2">
             {localize(language, [
-              '通过邮件服务商发放链接。领取记录保存邮箱的带密钥摘要 7 天，仅在你勾选时同期加密保留邮箱。匿名及假名化点击分开统计，保留 90 天。首发预约另行提交。',
-              'Our email provider delivers the link. We retain a keyed digest of your email for 7 days and keep the encrypted address for the same period only if you opt in. We count anonymous and pseudonymous clicks separately and keep click records for 90 days. The waitlist is separate.',
-              '透過郵件服務商發放連結。領取紀錄保留信箱的帶金鑰摘要 7 天，只在你勾選時同期加密保留信箱。匿名與假名化點擊分開統計，保留 90 天。首發預約另行送出。',
+              '通过邮件服务商发放链接。领取记录保存邮箱的带密钥摘要 7 天，仅在你勾选时同期加密保留邮箱。下载点击保留 90 天。同一领取链接下的点击可归组，不跨新领取记录按邮箱归组。首发预约另行提交。',
+              'Our email provider delivers the link. We retain a keyed digest of your email for 7 days and keep the encrypted address for the same period only if you opt in. We keep click records for 90 days. We group clicks from the same claim link, with a separate group for each new claim, even for the same email. The waitlist is separate.',
+              '透過郵件服務商發放連結。領取紀錄保留信箱的帶金鑰摘要 7 天，只在你勾選時同期加密保留信箱。下載點擊保留 90 天。同一領取連結的點擊可歸組，不跨新領取紀錄按信箱歸組。首發預約另行送出。',
             ])}{' '}
             <a className="underline" href={pagePath('privacy', language)}>{copy('privacy')}</a>
           </p>

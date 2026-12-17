@@ -15,6 +15,7 @@ export function HandbookPage() {
   const text = (key: keyof typeof handbookCopy) => localize(language, handbookCopy[key])
   const pageLabel = (page: number) => text('pageN').replace('{n}', String(page))
   const gallery = book.gallery
+  const [available, setAvailable] = useState(false)
   const [claimedEmail, setClaimedEmail] = useState('')
   const [active, setActive] = useState<number | null>(null)
   const [scrolled, setScrolled] = useState({ before: false, after: true })
@@ -42,6 +43,17 @@ export function HandbookPage() {
     }
   }, [])
 
+  useEffect(() => {
+    const abort = new AbortController()
+    fetch('/api/handbook/status', { signal: abort.signal })
+      .then(async response => {
+        const result = response.ok && await response.json()
+        if (!abort.signal.aborted) setAvailable(result?.available === true)
+      })
+      .catch(() => { if (!abort.signal.aborted) setAvailable(false) })
+    return () => abort.abort()
+  }, [])
+
   function open(index: number, button: HTMLElement) {
     opener.current = button
     setActive(index)
@@ -63,10 +75,14 @@ export function HandbookPage() {
     <main id="top" className="handbook-shell">
       <div className="hero wrap">
         <div className="hero-copy">
-          <p className="eyebrow"><span className="chip">{text('eyebrow')}</span><span>{text('meta')}</span></p>
+          <p className="eyebrow">{available && <span className="chip">{text('eyebrow')}</span>}<span>{text('meta')}</span></p>
           <h1 className="hero-title">Anthropic AI Agent<br /><span className="hero-quote">{text('titleZh')}</span></h1>
           <p className="hero-lead lead">{text('lead')}</p>
-          <BookRequestForm onReceiptEmailChange={setClaimedEmail} />
+          {available ? <BookRequestForm onReceiptEmailChange={setClaimedEmail} /> : (
+            <div className="bf max-w-[480px] rounded-[18px] border border-line bg-card px-4 py-3.5 text-left text-sm text-ink-2" id="claim" role="status">
+              {localize(language, ['领书暂未开放，请稍后再试。', 'Handbook requests are currently unavailable.', '領書暫未開放，請稍後再試。'])}
+            </div>
+          )}
         </div>
         <div className="hero-book">
           <button className="book" type="button" aria-label={text('openCover')} onClick={event => open(0, event.currentTarget)}>
@@ -174,10 +190,10 @@ export function HandbookPage() {
         </div>
         <div className="lb-foot">
           <span>{pageLabel(current?.page ?? 1)} / {book.pages}</span>
-          <a href="#claim" className="btn-primary lb-cta" onClick={() => {
+          <a href={available ? "#claim" : "#contents"} className="btn-primary lb-cta" onClick={() => {
             lightbox.current?.close()
-            requestAnimationFrame(() => document.getElementById('handbook-email')?.focus())
-          }}>{text('lbCta')}</a>
+            if (available) requestAnimationFrame(() => document.getElementById('handbook-email')?.focus())
+          }}>{text(available ? 'lbCta' : 'tocTitle')}</a>
         </div>
       </dialog>
     </main>

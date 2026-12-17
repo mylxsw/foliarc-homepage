@@ -99,9 +99,6 @@ function renderHead(route: Route) {
   ]
   if (page === '404' || page === 'handbook-redeem') return [...common, meta('name', 'robots', 'noindex')].join('\n    ')
 
-  const shareImage = page === 'agent-handbook'
-    ? ORIGIN + '/handbook/share-og-1200x630-' + ({ 'zh-CN': 'zh', en: 'en', 'zh-TW': 'zhtw' } as const)[language] + '.png'
-    : image
   const canonical = ORIGIN + pagePath(page, language)
   const { ogLocale } = localeFor(language)
   return [
@@ -115,13 +112,13 @@ function renderHead(route: Route) {
     meta('property', 'og:url', canonical),
     meta('property', 'og:title', title),
     meta('property', 'og:description', description),
-    meta('property', 'og:image', shareImage),
+    meta('property', 'og:image', image),
     meta('property', 'og:image:width', '1200'),
     meta('property', 'og:image:height', '630'),
     meta('name', 'twitter:card', 'summary_large_image'),
     meta('name', 'twitter:title', title),
     meta('name', 'twitter:description', description),
-    meta('name', 'twitter:image', shareImage),
+    meta('name', 'twitter:image', image),
     ...(page === 'agent-handbook' ? [] : [`<script type="application/ld+json">${graph(route, description)}</script>`]),
   ].join('\n    ')
 }
