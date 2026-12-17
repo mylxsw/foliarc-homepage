@@ -16,6 +16,7 @@
     "sitemap": "vite build && npm run prerender -- --write-sitemap"
   },
   "dependencies": {
+    "aws4fetch": "^1.0.20",
     "lucide-react": "^1.86.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

@@ -1,0 +1,193 @@
+import assert from 'node:assert/strict'
+import { createHash, createHmac, randomUUID } from 'node:crypto'
+import { readFileSync, readdirSync } from 'node:fs'
+import { registerHooks } from 'node:module'
+import { DatabaseSync } from 'node:sqlite'
+import { spawnSync } from 'node:child_process'
+import { resolve } from 'node:path'
+
+registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier.startsWith('.') && !/\.[a-z]+$/.test(specifier)) specifier += '.ts'
+    return next(specifier, context)
+  },
+})
+const { default: worker } = await import('../worker/index.ts')
+const { handleAppDownload } = await import('../worker/app-download.ts')
+const sql = new DatabaseSync(':memory:')
+sql.exec('PRAGMA foreign_keys = ON')
+for (const path of readdirSync('migrations').sort()) sql.exec(readFileSync('migrations/' + path, 'utf8'))
+
+// Execute the actual migration SQL through a local SQLite adapter for D1.
+function prepare(query, params = []) {
+  const stmt = sql.prepare(query.replace(/\?(\d+)/g, ':p$1'))
+  const args = Object.fromEntries(params.map((value, index) => ['p' + (index + 1), value]))
+  const invoke = method => params.length ? stmt[method](args) : stmt[method]()
+  return {
+    bind: (...values) => prepare(query, values),
+    first: async () => invoke('get') ?? null,
+    run: async () => ({ meta: invoke('run') }),
+    execute: () => stmt.columns().length ? { results: invoke('all') } : { meta: invoke('run') },
+  }
+}
+const db = {
+  prepare,
+  batch: async statements => {
+    sql.exec('BEGIN')
+    try {
+      const results = statements.map(stmt => stmt.execute())
+      sql.exec('COMMIT')
+      return results
+    } catch (error) {
+      sql.exec('ROLLBACK')
+      throw error
+    }
+  },
+}
+const env = {
+  DB: db, HANDBOOK_ENABLED: 'true', TURNSTILE_SECRET_KEY: 'offline-captcha-fixture',
+  HANDBOOK_TOKEN_SECRET: 'offline-token-fixture-with-32-plus-characters',
+  HANDBOOK_EMAIL_KEY: 'ef'.repeat(32),
+  HANDBOOK_R2_ACCOUNT_ID: 'a'.repeat(32), HANDBOOK_R2_BUCKET: 'fixture-bucket',
+  HANDBOOK_R2_ACCESS_KEY_ID: 'fixture-r2-key', HANDBOOK_R2_SECRET_ACCESS_KEY: 'fixture-r2-secret',
+  HANDBOOK_RESEND_API_KEY: 'offline-mail-fixture', HANDBOOK_MAIL_FROM: 'books@example.test',
+}
+const origin = 'https://foliarc.app'
+const request = (path, body, ip = '192.0.2.1') => new Request(origin + path, {
+  method: 'POST',
+  headers: { Origin: origin, 'CF-Connecting-IP': ip, 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+})
+const capture = new Map()
+let rejectNext = false
+globalThis.fetch = async (input, init) => {
+  if (input === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
+    const { response } = JSON.parse(init.body)
+    return Response.json({ success: response !== 'invalid', hostname: 'foliarc.app' })
+  }
+  assert.equal(input, 'https://api.resend.com/emails')
+  if (rejectNext) {
+    rejectNext = false
+    return new Response(null, { status: 502 })
+  }
+  capture.set(init.headers['Idempotency-Key'], JSON.parse(init.body))
+  return Response.json({ id: 'fixture-accepted' })
+}
+const claimPath = '/api/handbook/claim'
+const downloadPath = '/api/handbook/download'
+const perform = (path, body, ip, bindings = env) => worker.fetch(request(path, body, ip), bindings, {})
+const userOne = { email: 'first@example.test', turnstileToken: 'valid', downloadNotice: true, emailLookupConsent: true, source: 'twitter', locale: 'en' }
+const userTwo = { ...userOne, email: 'second@example.test', emailLookupConsent: false, locale: 'zh-TW' }
+const redeem = email => {
+  const mail = [...capture.values()].filter(item => item.to[0] === email).at(-1)
+  return new URL(mail.text.split('\n\n').at(-1))
+}
+assert.equal((await perform(claimPath, userOne, undefined, { ...env, HANDBOOK_ENABLED: undefined })).status, 503)
+assert.equal((await perform(claimPath, { ...userOne, downloadNotice: false })).status, 400)
+assert.equal((await perform(claimPath, { ...userOne, turnstileToken: 'invalid' })).status, 403)
+rejectNext = true
+assert.equal((await perform(claimPath, userOne)).status, 503)
+assert.equal(capture.size, 0)
+assert.equal((await perform(claimPath, userOne)).status, 202)
+assert.equal((await perform(claimPath, userOne)).status, 202)
+assert.equal(capture.size, 1)
+assert.equal((await perform(claimPath, userOne)).status, 429)
+assert.equal((await perform(claimPath, userTwo, '192.0.2.2')).status, 202)
+const first = redeem(userOne.email)
+assert.equal(first.pathname, '/en/handbook/redeem')
+assert.equal(redeem(userTwo.email).pathname, '/zh-tw/handbook/redeem')
+assert.equal((await worker.fetch(new Request(origin + downloadPath), env, {})).status, 405)
+const count = table => sql.prepare('SELECT COUNT(*) AS n FROM ' + table).get().n
+assert.equal(count('download_events'), 0)
+assert.equal(count('waitlist_signups'), 0)
+const post = (link, attemptId) => perform(downloadPath, { token: link.hash.slice(1), attemptId })
+const retryId = randomUUID()
+const [download, parallel] = await Promise.all([post(first, retryId), post(first, retryId)])
+assert.equal(download.status, 303)
+assert.equal(parallel.status, 303)
+assert.equal(download.headers.get('referrer-policy'), 'no-referrer')
+assert.equal(count('download_events'), 1)
+
+// Verify the presigned GET against independent SigV4 calculation before the
+// local fixture returns the original bytes. Zero requests go to Cloudflare.
+const signed = new URL(download.headers.get('Location'))
+assert.equal(signed.hostname, env.HANDBOOK_R2_ACCOUNT_ID + '.r2.cloudflarestorage.com')
+assert.equal(signed.pathname, '/fixture-bucket/anthropic-ai-agent-engineering-handbook-zh.pdf')
+assert.equal(signed.searchParams.get('X-Amz-Expires'), '120')
+const signature = signed.searchParams.get('X-Amz-Signature')
+signed.searchParams.delete('X-Amz-Signature')
+signed.searchParams.sort()
+const signedQuery = signed.searchParams.toString()
+const stamp = signed.searchParams.get('X-Amz-Date')
+const scope = stamp.slice(0, 8) + '/auto/s3/aws4_request'
+const canonical = ['GET', signed.pathname, signedQuery, 'host:' + signed.host + '\n', 'host', 'UNSIGNED-PAYLOAD'].join('\n')
+const hash = value => createHash('sha256').update(value).digest('hex')
+const hmac = (key, value) => createHmac('sha256', key).update(value).digest()
+const signing = scope.split('/').reduce(hmac, 'AWS4' + env.HANDBOOK_R2_SECRET_ACCESS_KEY)
+assert.equal(hmac(signing, ['AWS4-HMAC-SHA256', stamp, scope, hash(canonical)].join('\n')).toString('hex'), signature)
+if (process.env.HANDBOOK_FIXTURE_FILE) {
+  const localObjectFixture = new Response(readFileSync(process.env.HANDBOOK_FIXTURE_FILE))
+  assert.equal(hash(Buffer.from(await localObjectFixture.arrayBuffer())), 'f62cd3f41c8aba30e003d7ffcfcc2ac33bfe5e650a228c721ed9525616ebc210')
+  console.log('Captured mail → explicit POST → independent 120s SigV4 check → fixture PDF SHA-256 matched')
+}
+
+assert.equal((await post(first)).status, 303)
+assert.equal((await post(first, 'bad-id')).status, 303)
+assert.equal((await post(redeem(userTwo.email), randomUUID())).status, 303)
+assert.equal((await perform(downloadPath, { token: 'invalid' })).status, 410)
+sql.exec('UPDATE handbook_claims SET created_at = unixepoch() - 86400')
+assert.equal((await post(first, randomUUID())).status, 410)
+assert.equal((await perform(claimPath, userOne, '192.0.2.4')).status, 202)
+assert.equal((await post(redeem(userOne.email), randomUUID())).status, 303)
+assert.equal((await perform('/api/waitlist', userOne)).status, 201)
+assert.equal((await perform('/api/waitlist', userOne)).status, 200)
+assert.equal(count('waitlist_signups'), 1)
+
+const appPath = '/api/download/app'
+const appTargets = [
+  { app: 'app-fixture', version: '1.2.3', platform: 'macos', url: 'https://downloads.example.test/fixture' },
+  { app: 'other-fixture', version: '2.0.0', platform: 'windows', url: 'https://downloads.example.test/other' },
+]
+const appBody = { app: 'app-fixture', platform: 'macos', version: 'client-value', attemptId: randomUUID(), url: 'https://untrusted.example.test', email: userOne.email, userId: 'untrusted' }
+const app = (body, actor) => handleAppDownload(request(appPath, body), db, appTargets, actor)
+assert.equal((await perform(appPath, appBody)).status, 404)
+assert.equal((await app({ ...appBody, app: 'unknown' })).status, 404)
+assert.equal((await app(appBody, 'fixture-one')).headers.get('Location'), appTargets[0].url)
+await app(appBody, 'fixture-one')
+await app({ ...appBody, attemptId: undefined }, 'fixture-one')
+await app({ ...appBody, attemptId: 'bad-id' }, 'fixture-two')
+await app({ ...appBody, attemptId: randomUUID() })
+await app({ ...appBody, app: 'other-fixture', platform: 'windows' })
+const query = (name, ...params) => sql.prepare(readFileSync('scripts/ops/' + name + '.sql', 'utf8').replace(/\?(\d+)/g, ':p$1')).all(
+  Object.fromEntries(params.map((value, index) => ['p' + (index + 1), value])),
+).map(row => ({ ...row }))
+const now = Math.ceil(Date.now() / 1000)
+sql.exec("UPDATE download_events SET clicked_at = clicked_at - 200 WHERE actor_id = 'app:fixture-two'")
+const ebook = 'anthropic-ai-agent-engineering-handbook-zh'
+assert.deepEqual(query('download-summary', 'ebook', ebook, now - 100, now + 2), [
+  { clicks: 5, identified_subjects: 2, anonymous_clicks: 0, links_issued: 5 },
+])
+assert.deepEqual(query('download-summary', 'app', 'app-fixture', now - 100, now + 2), [
+  { clicks: 3, identified_subjects: 1, anonymous_clicks: 1, links_issued: 3 },
+])
+assert.deepEqual(query('download-summary', 'app', 'app-fixture', now - 500, now + 2), [
+  { clicks: 4, identified_subjects: 2, anonymous_clicks: 1, links_issued: 4 },
+])
+assert.equal(query('download-summary', 'app', 'other-fixture', now - 500, now + 2)[0].clicks, 1)
+const subjects = query('download-subjects', 'app', 'app-fixture', now - 500, now + 2)
+assert.deepEqual(subjects.map(row => [row.actor_id, row.clicks]), [['app:fixture-two', 1], ['app:fixture-one', 2]])
+assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events WHERE version = 'client-value'").get().n, 0)
+assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events WHERE version = '1.2.3'").get().n, 4)
+const consented = query('handbook-consented-claims', now - 100, now + 2)
+assert.equal(consented.length, 2)
+const decrypted = spawnSync(process.execPath, [resolve('scripts/ops/open-consented-email.mjs')], {
+  input: JSON.stringify(consented), env: { HANDBOOK_EMAIL_KEY: env.HANDBOOK_EMAIL_KEY }, encoding: 'utf8',
+})
+assert.equal(decrypted.status, 0)
+assert.ok(decrypted.stdout.trim().split('\n').every(line => JSON.parse(line).email === userOne.email))
+assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM handbook_claims WHERE email_encrypted IS NOT NULL').get().n, 2)
+sql.exec("UPDATE handbook_claims SET created_at = unixepoch() - 8 * 86400")
+await worker.scheduled({}, env)
+assert.equal(query('handbook-consented-claims', now - 100, now + 2).length, 0)
+assert.equal(count('download_events'), 10)
+console.log('PASS: validation, cooldown, abuse limits, mail retry, scanner GET, expiry, repeated click, version, attribution, consent, retention, and waitlist isolation')

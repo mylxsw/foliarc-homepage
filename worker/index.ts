@@ -6,20 +6,20 @@
  *   GET  /api/health    → liveness + whether D1 is bound and migrated
  *   POST /api/waitlist  → join the early-bird waitlist (email only)
  */
+import { pruneDownloadData } from './download-events'
+import { APP_DOWNLOAD_TARGETS, handleAppDownload } from './app-download'
+import { handleHandbookClaim, handleHandbookDownload, type HandbookEnv } from './handbook'
+import { readBody, type Json } from './request-body'
 import { serveSite } from './site'
 import { normalizeEmail, isValidEmail } from './email'
 import { allowWaitlistRequest, isDisposableEmail, verifyTurnstile } from './waitlist-protection'
 
-export interface Env {
-  DB?: D1Database
+export interface Env extends HandbookEnv {
   ASSETS?: Fetcher
-  TURNSTILE_SECRET_KEY?: string
   APPRISE_URL?: string
   APPRISE_TAG?: string
   APPRISE_BASIC_AUTH?: string
 }
-
-type Json = Record<string, unknown>
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -27,7 +27,6 @@ const JSON_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
 }
 
-const MAX_BODY_BYTES = 4 * 1024
 const MAX_FIELD = 256
 
 export const MESSAGES = {
@@ -54,23 +53,6 @@ function clip(value: unknown, max = MAX_FIELD): string | null {
   // eslint-disable-next-line no-control-regex
   const cleaned = value.replace(/[\u0000-\u001f\u007f]/g, '').trim()
   return cleaned ? cleaned.slice(0, max) : null
-}
-
-async function readBody(request: Request): Promise<Json | null> {
-  const declared = Number(request.headers.get('Content-Length') ?? 0)
-  if (declared > MAX_BODY_BYTES) return null
-  const text = await request.text()
-  if (text.length > MAX_BODY_BYTES) return null
-  const type = request.headers.get('Content-Type') ?? ''
-  try {
-    if (type.includes('application/x-www-form-urlencoded')) {
-      return Object.fromEntries(new URLSearchParams(text))
-    }
-    const parsed: unknown = JSON.parse(text || '{}')
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Json) : null
-  } catch {
-    return null
-  }
 }
 
 async function notifyNewSignup(
@@ -204,6 +186,10 @@ async function handleHealth(env: Env): Promise<Response> {
 }
 
 export default {
+  async scheduled(_controller, env: Env) {
+    if (env.DB) await pruneDownloadData(env.DB)
+  },
+
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url)
 
@@ -215,6 +201,21 @@ export default {
     if (pathname === '/api/waitlist') {
       if (request.method !== 'POST') return methodNotAllowed('POST')
       return handleWaitlist(request, env, ctx)
+    }
+
+    if (pathname === '/api/handbook/claim') {
+      if (request.method !== 'POST') return methodNotAllowed('POST')
+      return handleHandbookClaim(request, env)
+    }
+
+    if (pathname === '/api/handbook/download') {
+      if (request.method !== 'POST') return methodNotAllowed('POST')
+      return handleHandbookDownload(request, env)
+    }
+
+    if (pathname === '/api/download/app') {
+      if (request.method !== 'POST') return methodNotAllowed('POST')
+      return handleAppDownload(request, env.DB, APP_DOWNLOAD_TARGETS)
     }
 
     if (pathname.startsWith('/api/')) return json({ ok: false, error: 'not_found' }, 404)

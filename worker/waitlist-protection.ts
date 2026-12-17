@@ -4,8 +4,8 @@ const TEN_MINUTES = 600
 const ONE_DAY = 86400
 const MAX_REQUESTS_PER_DAY = 50
 
-export async function allowWaitlistRequest(db: D1Database, ip: string) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip))
+export async function allowWaitlistRequest(db: D1Database, ip: string, scope: 'waitlist' | 'handbook' = 'waitlist') {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(scope === 'waitlist' ? ip : 'handbook:' + ip))
   const ipHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
   const now = Math.floor(Date.now() / 1000)
 

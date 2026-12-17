@@ -170,6 +170,14 @@ export const pageCopy: Record<Page | '404', PageCopy> = {
         ],
       },
       {
+        heading: ['领书与下载记录', 'Handbook requests and download records', '領書與下載紀錄'],
+        text: [
+          '我们将领书邮箱交给事务邮件服务商发放链接。领书独立于首发预约。领取记录保存 7 天，含邮箱的带密钥摘要、语言、来源类别及发信状态。自愿授权邮箱关联时，我们才在同期加密保留邮箱，供授权人员将该领取记录关联到下载点击。转发链接只能识别原领取记录。下载事件保存 90 天，含 UTC 时间、对象、版本、目标平台、入口、来源类别和链接签发状态。无可验证身份的点击单独计数。下载事件不保存明文邮箱、IP、指纹、令牌或原始地址参数，也不代表下载完成或安装。邮件服务商按其政策处理投递数据。',
+          'We send your handbook email address to our transactional email provider to deliver the link. This is separate from the waitlist. We keep claim records for seven days with a keyed digest of the address, language, source category, and mail acceptance status. If you opt in to email lookup, we also keep the address encrypted for the same period so authorized staff can associate that claim with download clicks. A forwarded link identifies the original claim only. Download records are kept for 90 days and include UTC time, item, version, target platform, entry point, source category, and link issuance status. Clicks without verified identity are counted separately. Events contain no plaintext email, IP address, fingerprint, token, or raw URL parameters. They do not measure completed downloads or installations. The provider handles delivery data under its own policy.',
+          '我們將領書電子郵件地址交給交易郵件服務商發放連結。領書獨立於首發預約。領取紀錄保留 7 天，包含電子郵件地址的帶金鑰摘要、語言、來源類別及寄送狀態。自願授權信箱關聯時，我們才在同期加密保留地址，供授權人員將該領取紀錄與下載點擊關聯。轉寄連結只識別原領取紀錄。下載事件保留 90 天，包含 UTC 時間、項目、版本、目標平台、入口、來源類別及連結簽發狀態。無可驗證身分的點擊分開計算。下載事件不保存明文電子郵件地址、IP、裝置指紋、權杖或原始網址參數，也不代表下載完成或安裝。郵件服務商依其政策處理投遞資料。',
+        ],
+      },
+      {
         heading: ['防滥用验证', 'Abuse prevention', '防止濫用'],
         text: [
           '提交时使用 Cloudflare Turnstile 验证。为限制重复请求，我们将 IP 地址的哈希值和请求时间用于计算 24 小时内的请求次数，并在处理请求时清理过期记录。',
