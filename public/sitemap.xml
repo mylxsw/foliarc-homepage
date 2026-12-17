@@ -34,7 +34,7 @@
   </url>
   <url>
     <loc>https://foliarc.app/privacy</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/privacy"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/privacy"/>
@@ -47,6 +47,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/terms"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/terms"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/terms"/>
+  </url>
+  <url>
+    <loc>https://foliarc.app/agent-handbook</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/agent-handbook"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/agent-handbook"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/agent-handbook"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/agent-handbook"/>
   </url>
   <url>
     <loc>https://foliarc.app/en/</loc>
@@ -82,7 +90,7 @@
   </url>
   <url>
     <loc>https://foliarc.app/en/privacy</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/privacy"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/privacy"/>
@@ -95,6 +103,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/terms"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/terms"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/terms"/>
+  </url>
+  <url>
+    <loc>https://foliarc.app/en/agent-handbook</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/agent-handbook"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/agent-handbook"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/agent-handbook"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/agent-handbook"/>
   </url>
   <url>
     <loc>https://foliarc.app/zh-tw/</loc>
@@ -130,7 +146,7 @@
   </url>
   <url>
     <loc>https://foliarc.app/zh-tw/privacy</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/privacy"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/privacy"/>
@@ -143,5 +159,13 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/terms"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/terms"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/terms"/>
+  </url>
+  <url>
+    <loc>https://foliarc.app/zh-tw/agent-handbook</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://foliarc.app/agent-handbook"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foliarc.app/en/agent-handbook"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://foliarc.app/zh-tw/agent-handbook"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foliarc.app/agent-handbook"/>
   </url>
 </urlset>

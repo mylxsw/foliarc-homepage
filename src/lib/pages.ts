@@ -1,4 +1,4 @@
-import type { Language, Page } from './routes'
+import type { Language, Route } from './routes'
 
 type Localized = readonly [simplified: string, english: string, traditional: string]
 type ChineseLanguage = Exclude<Language, 'en'>
@@ -55,7 +55,7 @@ export const readingFormats: Localized = [
   '支援閱讀 PDF、EPUB、MOBI、Markdown 和網頁。心智圖可匯出為 XMind、Markdown 或 OPML。',
 ]
 
-export const pageCopy: Record<Page | '404', PageCopy> = {
+export const pageCopy: Record<Route['page'], PageCopy> = {
   home: {
     label: ['首页', 'Home', '首頁'],
     title: [
@@ -222,6 +222,22 @@ export const pageCopy: Record<Page | '404', PageCopy> = {
         ],
       },
     ],
+  },
+  'agent-handbook': {
+    label: ['Agent 工程手册', 'Agent handbook', 'Agent 工程手冊'],
+    title: ['Anthropic AI Agent 工程实践手册', 'Anthropic AI Agent Engineering Handbook', 'Anthropic AI Agent 工程實踐手冊'],
+    description: [
+      '浏览完整目录和精选原页，免费领取 88 页简体中文手册。由 mylxsw 独立整理，涵盖 20 个 Agent 工程主题。',
+      'Browse the complete contents and selected pages from an independent, 88-page Simplified Chinese handbook covering 20 AI agent engineering topics.',
+      '瀏覽完整目錄和精選原頁，免費領取 88 頁簡體中文手冊。由 mylxsw 獨立編整，涵蓋 20 個 Agent 工程主題。',
+    ],
+    sections: [],
+  },
+  'handbook-redeem': {
+    label: ['下载手册', 'Download handbook', '下載手冊'],
+    title: ['下载手册', 'Download handbook', '下載手冊'],
+    description: ['', '', ''],
+    sections: [],
   },
   '404': {
     label: ['返回首页', 'Back to home', '返回首頁'],

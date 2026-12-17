@@ -8,7 +8,7 @@
  */
 import { pruneDownloadData } from './download-events'
 import { APP_DOWNLOAD_TARGETS, handleAppDownload } from './app-download'
-import { handleHandbookClaim, handleHandbookDownload, type HandbookEnv } from './handbook'
+import { handbookStatus, handleHandbookClaim, handleHandbookDownload, type HandbookEnv } from './handbook'
 import { readBody, type Json } from './request-body'
 import { serveSite } from './site'
 import { normalizeEmail, isValidEmail } from './email'
@@ -187,7 +187,15 @@ async function handleHealth(env: Env): Promise<Response> {
 
 export default {
   async scheduled(_controller, env: Env) {
-    if (env.DB) await pruneDownloadData(env.DB)
+    if (!env.DB) return
+    if (env.HANDBOOK_ENABLED !== 'true' && APP_DOWNLOAD_TARGETS.length === 0) {
+      const tables = await env.DB.prepare(`
+        SELECT COUNT(*) AS total FROM sqlite_master
+        WHERE type = 'table' AND name IN ('handbook_claims', 'download_events')
+      `).first<number>('total')
+      if (tables !== 2) return
+    }
+    await pruneDownloadData(env.DB)
   },
 
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -201,6 +209,11 @@ export default {
     if (pathname === '/api/waitlist') {
       if (request.method !== 'POST') return methodNotAllowed('POST')
       return handleWaitlist(request, env, ctx)
+    }
+
+    if (pathname === '/api/handbook/status') {
+      if (request.method !== 'GET') return methodNotAllowed('GET')
+      return handbookStatus(env)
     }
 
     if (pathname === '/api/handbook/claim') {

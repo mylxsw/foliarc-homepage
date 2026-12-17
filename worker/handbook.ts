@@ -63,10 +63,21 @@ async function mac(key: CryptoKey, value: string) {
 
 type Claim = { id: string; locale: Language; mail_accepted_at: number | null }
 
+export function handbookAvailable(env: HandbookEnv) {
+  return env.HANDBOOK_ENABLED === 'true' && !!env.DB && !!env.TURNSTILE_SECRET_KEY
+    && (env.HANDBOOK_TOKEN_SECRET?.length ?? 0) >= 32
+    && /^[0-9a-f]{64}$/.test(env.HANDBOOK_EMAIL_KEY ?? '')
+    && !!r2Config(env) && !!env.HANDBOOK_RESEND_API_KEY && !!env.HANDBOOK_MAIL_FROM
+}
+
+export function handbookStatus(env: HandbookEnv) {
+  return json({ available: handbookAvailable(env) }, 200)
+}
+
 export async function handleHandbookClaim(request: Request, env: HandbookEnv) {
   const { DB: db, TURNSTILE_SECRET_KEY: captcha, HANDBOOK_TOKEN_SECRET: secret,
     HANDBOOK_EMAIL_KEY: emailKey, HANDBOOK_RESEND_API_KEY: apiKey, HANDBOOK_MAIL_FROM: from } = env
-  if (env.HANDBOOK_ENABLED !== 'true' || !db || !captcha || !secret || secret.length < 32 || !r2Config(env) || !apiKey || !from) {
+  if (!handbookAvailable(env) || !db || !captcha || !secret || !apiKey || !from) {
     return fail('unavailable', 503)
   }
 

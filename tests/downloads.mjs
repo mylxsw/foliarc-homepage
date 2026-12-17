@@ -25,7 +25,10 @@ function prepare(query, params = []) {
   const invoke = method => params.length ? stmt[method](args) : stmt[method]()
   return {
     bind: (...values) => prepare(query, values),
-    first: async () => invoke('get') ?? null,
+    first: async column => {
+      const row = invoke('get')
+      return column ? row?.[column] ?? null : row ?? null
+    },
     run: async () => ({ meta: invoke('run') }),
     execute: () => stmt.columns().length ? { results: invoke('all') } : { meta: invoke('run') },
   }
@@ -280,3 +283,8 @@ await worker.scheduled({}, env)
 assert.equal(count('download_events'), retained - 1)
 assert.equal(count('handbook_claims'), 0)
 console.log('PASS: consent refusal on failed, accepted, and concurrent claims; scoped lists, grouped statistics, private site headers, JSON issuance, and 7/90-day cleanup')
+
+await worker.scheduled({}, { ...env, HANDBOOK_ENABLED: undefined })
+sql.exec('DROP TABLE download_events; DROP TABLE handbook_claims;')
+await worker.scheduled({}, { ...env, HANDBOOK_ENABLED: undefined })
+console.log('PASS: disabled cron safely skips an unmigrated D1 database')
