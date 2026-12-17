@@ -19,15 +19,19 @@ const claimErrors = {
   network_error: ['连接失败，请重试。', 'Couldn’t connect. Try again.', '連線失敗，請再試一次。'],
 } as const
 
-export function BookRequestForm() {
+export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange: (email: string) => void }) {
   const { language, theme, t } = usePreferences()
   const waitlist = useWaitlist()
-  const joined = waitlist.status === 'joined' || waitlist.status === 'already_joined'
+  const waitlistBusy = waitlist.status === 'submitting'
+  const waitlistInFlight = useRef(false)
   const [waitlistError, setWaitlistError] = useState<WaitlistError>()
   const waitlistChallenge = useRef<HTMLDivElement>(null)
   const copy = (key: keyof typeof handbookCopy) => localize(language, handbookCopy[key])
   const [available, setAvailable] = useState<boolean>()
   const [email, setEmail] = useState('')
+  const claimEmail = normalizeEmail(email)
+  const joined = (waitlist.status === 'joined' || waitlist.status === 'already_joined')
+    && !!claimEmail && normalizeEmail(waitlist.email) === claimEmail
   const [consent, setConsent] = useState(false)
   const [error, setError] = useState<keyof typeof claimErrors>()
   const [receipt, setReceipt] = useState(false)
@@ -52,7 +56,7 @@ export function BookRequestForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!available || inflight.current) return
-    const value = normalizeEmail(email)
+    const value = claimEmail
     if (!isValidEmail(value)) {
       setError('invalid_email')
       field.current?.focus()
@@ -79,6 +83,8 @@ export function BookRequestForm() {
       })
       const result = await response.json()
       if (response.status === 202 && result.status === 'accepted') {
+        setWaitlistError(undefined)
+        onReceiptEmailChange(value)
         setReceipt(true)
       } else {
         const reason = result.error
@@ -95,9 +101,26 @@ export function BookRequestForm() {
   }
 
   async function joinWaitlist() {
+    if (waitlistBusy || waitlistInFlight.current) return
+    waitlistInFlight.current = true
     setWaitlistError(undefined)
-    const result = await waitlist.submit(email, '', () => requestTurnstileToken(waitlistChallenge.current, theme, language))
-    if (result && !result.ok) setWaitlistError(result.error)
+    try {
+      const result = await waitlist.submit(claimEmail, '', () => requestTurnstileToken(waitlistChallenge.current, theme, language))
+      if (result && !result.ok) setWaitlistError(result.error)
+    } finally {
+      waitlistInFlight.current = false
+    }
+  }
+
+  function changeEmail() {
+    if (waitlistInFlight.current) return
+    setReceipt(false)
+    setEmail('')
+    setConsent(false)
+    setError(undefined)
+    setWaitlistError(undefined)
+    onReceiptEmailChange('')
+    requestAnimationFrame(() => field.current?.focus())
   }
 
   return (
@@ -116,15 +139,12 @@ export function BookRequestForm() {
             </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            <button className="font-semibold text-brand-ink underline" type="button" onClick={() => {
-              setReceipt(false)
-              setEmail('')
-              setConsent(false)
-              requestAnimationFrame(() => field.current?.focus())
-            }}>{localize(language, ['换个邮箱', 'Use another email', '換個信箱'])}</button>
+            <button className="font-semibold text-brand-ink underline" type="button" onClick={changeEmail} disabled={waitlistBusy}>
+              {localize(language, ['换个邮箱', 'Use another email', '換個信箱'])}
+            </button>
             {joined ? <span className="font-semibold text-positive">$9.99 {t('已锁定')}</span> : (
-              <button className="font-semibold text-brand-ink underline" type="button" onClick={joinWaitlist} disabled={waitlist.status === 'submitting'}>
-                {localize(language, ['用此邮箱预约 Foliarc', 'Join the Foliarc waitlist with this email', '用此信箱預約 Foliarc'])}
+              <button className="font-semibold text-brand-ink underline" type="button" onClick={joinWaitlist} disabled={waitlistBusy}>
+                {waitlistBusy ? t('正在预约…') : localize(language, ['用此邮箱预约 Foliarc', 'Join the Foliarc waitlist with this email', '用此信箱預約 Foliarc'])}
               </button>
             )}
           </div>

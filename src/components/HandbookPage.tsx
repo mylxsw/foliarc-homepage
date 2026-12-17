@@ -15,6 +15,7 @@ export function HandbookPage() {
   const text = (key: keyof typeof handbookCopy) => localize(language, handbookCopy[key])
   const pageLabel = (page: number) => text('pageN').replace('{n}', String(page))
   const gallery = book.gallery
+  const [claimedEmail, setClaimedEmail] = useState('')
   const [active, setActive] = useState<number | null>(null)
   const [scrolled, setScrolled] = useState({ before: false, after: true })
   const [compact, setCompact] = useState(false)
@@ -65,7 +66,7 @@ export function HandbookPage() {
           <p className="eyebrow"><span className="chip">{text('eyebrow')}</span><span>{text('meta')}</span></p>
           <h1 className="hero-title">Anthropic AI Agent<br /><span className="hero-quote">{text('titleZh')}</span></h1>
           <p className="hero-lead lead">{text('lead')}</p>
-          <BookRequestForm />
+          <BookRequestForm onReceiptEmailChange={setClaimedEmail} />
         </div>
         <div className="hero-book">
           <button className="book" type="button" aria-label={text('openCover')} onClick={event => open(0, event.currentTarget)}>
@@ -138,7 +139,7 @@ export function HandbookPage() {
           <div className="fc-join">
             <div className="price"><span className="price-big"><sup>$</sup>9.99</span><s>$19.99</s></div>
             <p className="price-sub">{text('priceSub')}</p>
-            <WaitlistForm className="mt-6" />
+            <WaitlistForm className="mt-6" key={claimedEmail} receiptEmail={claimedEmail} />
           </div>
         </div>
         <p className="disclaimer">{localize(language, [

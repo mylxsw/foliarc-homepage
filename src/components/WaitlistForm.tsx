@@ -1,37 +1,44 @@
 import { useId, useRef, useState, type FormEvent } from 'react'
+import { normalizeEmail } from '../../worker/email'
 import { Check, LoaderCircle, Mail } from 'lucide-react'
 import { usePreferences } from '../lib/preferences'
 import { requestTurnstileToken } from '../lib/turnstile'
+import { matchesWaitlistReceipt } from '../lib/waitlist-receipt'
 import { useWaitlist, type WaitlistError } from '../lib/waitlist'
 
 interface Props {
   id?: string
   cta?: string
   className?: string
+  receiptEmail?: string
 }
 
-export function WaitlistForm({ id, cta, className = '' }: Props) {
+export function WaitlistForm({ id, cta, className = '', receiptEmail }: Props) {
   const { t, theme, language } = usePreferences()
   const challenge = useRef<HTMLDivElement>(null)
   const { status, email, submit } = useWaitlist()
   const [value, setValue] = useState('')
+  const [confirmedEmail, setConfirmedEmail] = useState('')
   const [honeypot, setHoneypot] = useState('')
   const [error, setError] = useState<WaitlistError | null>(null)
   const [shake, setShake] = useState(0)
   const errorId = useId()
 
-  const done = status === 'joined' || status === 'already_joined'
+  const showReceipt = matchesWaitlistReceipt(email, receiptEmail, confirmedEmail)
+  const done = showReceipt && (status === 'joined' || status === 'already_joined')
   const busy = status === 'submitting'
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     if (busy) return
-    const result = await submit(value, honeypot, () => requestTurnstileToken(challenge.current, theme, language))
+    const submittedEmail = normalizeEmail(value)
+    const result = await submit(submittedEmail, honeypot, () => requestTurnstileToken(challenge.current, theme, language))
     if (!result) return
     if (!result.ok) {
       setError(result.error)
       setShake((n) => n + 1)
     } else {
+      setConfirmedEmail(submittedEmail)
       setError(null)
     }
   }

@@ -71,11 +71,18 @@ export async function verifyBrowser(miniflare, getCapturedMail) {
   async function createContext(colorScheme, width, height, injectDownloadFailure = false) {
     const context = await browser.newContext({ colorScheme, viewport: { width, height }, acceptDownloads: true })
     let r2Requests = 0
+    let waitlistGate
     const attempts = []
+    function holdWaitlist() {
+      let release
+      waitlistGate = new Promise(resolve => { release = resolve })
+      return () => { release(); waitlistGate = undefined }
+    }
     await context.route('**/*', async route => {
       const request = route.request()
       const url = new URL(request.url())
       if (url.origin === fixtureOrigin) {
+        if (url.pathname === '/api/waitlist') await waitlistGate
         if (url.pathname === '/api/handbook/download') {
           attempts.push(request.postDataJSON().attemptId)
           if (injectDownloadFailure && attempts.length === 1) {
@@ -98,7 +105,7 @@ export async function verifyBrowser(miniflare, getCapturedMail) {
         headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="handbook-zh.pdf"' },
       })
     })
-    return { context, attempts, r2Requests: () => r2Requests }
+    return { context, attempts, holdWaitlist, r2Requests: () => r2Requests }
   }
 
   try {
@@ -108,10 +115,10 @@ export async function verifyBrowser(miniflare, getCapturedMail) {
     const { chromium } = await import(process.env.HANDBOOK_BROWSER_DRIVER)
     browser = await chromium.launch({ executablePath: process.env.HANDBOOK_CHROME_PATH, headless: true, timeout: 60000 })
     if (evidence) await mkdir(evidence, { recursive: true })
-    const { context, attempts, r2Requests } = await createContext('light', 390, 844, true)
+    const { context, attempts, holdWaitlist, r2Requests } = await createContext('light', 390, 844, true)
     const tab = await context.newPage()
     tab.setDefaultTimeout(15000)
-    tab.setDefaultNavigationTimeout(20000)
+    tab.setDefaultNavigationTimeout(45000)
     const locales = process.env.HANDBOOK_BROWSER_INTERACTIONS_ONLY
       ? []
       : [['zh', ''], ['en', '/en'], ['zhtw', '/zh-tw']]
@@ -143,11 +150,17 @@ export async function verifyBrowser(miniflare, getCapturedMail) {
 
     await tab.emulateMedia({ colorScheme: 'light' })
     await tab.setViewportSize({ width: 390, height: 844 })
-    await tab.goto(fixtureOrigin + '/en/agent-handbook?utm_source=x')
+    const db = await miniflare.getD1Database('DB')
+    const existingWaitlistEmail = 'test@example.co'
+    await db.prepare('INSERT INTO waitlist_signups (email) VALUES (?1)').bind(existingWaitlistEmail).run()
+    await tab.goto(fixtureOrigin + '/en/agent-handbook?utm_source=x', { waitUntil: 'domcontentloaded' })
+    await tab.evaluate(email => localStorage.setItem('foliarc.waitlist', JSON.stringify({ email, status: 'joined' })), existingWaitlistEmail)
+    await tab.reload({ waitUntil: 'domcontentloaded' })
     if (evidence) {
       await tab.locator('#contents-title').scrollIntoViewIfNeeded()
       await tab.screenshot({ path: resolve(evidence, 'handbook-en-mobile-contents.jpg'), type: 'jpeg', quality: 82 })
       await tab.locator('.pg-cap').first().scrollIntoViewIfNeeded()
+      await tab.locator('.pg img').first().evaluate(img => img.decode())
       await tab.screenshot({ path: resolve(evidence, 'handbook-en-mobile-gallery.jpg'), type: 'jpeg', quality: 82 })
       await tab.locator('.fc-join').scrollIntoViewIfNeeded()
       await tab.screenshot({ path: resolve(evidence, 'handbook-en-mobile-price.jpg'), type: 'jpeg', quality: 82 })
@@ -166,15 +179,40 @@ export async function verifyBrowser(miniflare, getCapturedMail) {
     await tab.locator('#handbook-email').fill('invalid')
     await tab.getByRole('button', { name: 'Email me the PDF' }).click()
     await tab.getByRole('alert').getByText('Enter a valid email address.').waitFor()
-    await tab.locator('#handbook-email').fill('browser@example.test')
+    await tab.locator('#handbook-email').fill('BROWSER@EXAMPLE.TEST')
     await tab.getByRole('button', { name: 'Email me the PDF' }).click()
     await tab.getByText('Check your inbox', { exact: true }).waitFor()
-    const db = await miniflare.getD1Database('DB')
-    assert.equal(await db.prepare('SELECT COUNT(*) AS n FROM waitlist_signups').first('n'), 0)
+    const claim = tab.locator('#claim')
+    const join = claim.getByRole('button', { name: 'Join the Foliarc waitlist with this email' })
+    const locked = claim.getByText('$9.99 locked in', { exact: true })
+    assert.equal(await locked.count(), 0)
+    assert.equal(await tab.getByText(existingWaitlistEmail, { exact: true }).count(), 0)
+    assert.equal(await db.prepare('SELECT COUNT(*) AS n FROM waitlist_signups').first('n'), 1)
+    const priceEmail = tab.locator('.fc-join input[type=email]')
+    await priceEmail.pressSequentially('test@example.com')
+    assert.equal(await priceEmail.inputValue(), 'test@example.com')
+    assert.equal(await tab.locator('.fc-join').getByText(existingWaitlistEmail, { exact: true }).count(), 0)
+    const releaseWaitlist = holdWaitlist()
+    try {
+      await join.click()
+      const changeEmail = claim.getByRole('button', { name: 'Use another email' })
+      await claim.getByRole('button', { name: 'Joining…' }).waitFor()
+      assert.equal(await changeEmail.isDisabled(), true)
+    } finally {
+      releaseWaitlist()
+    }
+    await locked.waitFor()
+    assert.equal(await join.count(), 0)
+    assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM waitlist_signups WHERE email = 'browser@example.test'").first('n'), 1)
+    await claim.getByRole('button', { name: 'Use another email' }).click()
+    await tab.locator('#handbook-email').waitFor()
+    assert.equal(await tab.locator('#handbook-email').inputValue(), '')
+    assert.equal(await locked.count(), 0)
+    console.log('PASS: remembered waitlist A did not imply B was enrolled; B enrolled explicitly with its normalized address and the change control waited for the pending request')
     const mail = getCapturedMail('browser@example.test')
     assert.ok(mail)
     const link = new URL(mail.text.split('\n\n').at(-1))
-    const redemption = await tab.goto(new URL(link.pathname + link.hash, fixtureOrigin).href)
+    const redemption = await tab.goto(new URL(link.pathname + link.hash, fixtureOrigin).href, { waitUntil: 'domcontentloaded' })
     const headers = await redemption.allHeaders()
     assert.match(headers['content-security-policy'], /form-action 'self'/)
     assert.doesNotMatch(headers['content-security-policy'], /cloudflareinsights/)
@@ -196,7 +234,7 @@ export async function verifyBrowser(miniflare, getCapturedMail) {
     assert.equal(r2Requests(), 1)
     assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM download_events WHERE issued_at IS NOT NULL AND source = 'x'").first('n'), 1)
     await db.prepare('UPDATE handbook_claims SET created_at = unixepoch() - 86400').run()
-    await tab.goto(new URL(link.pathname + link.hash, fixtureOrigin).href)
+    await tab.goto(new URL(link.pathname + link.hash, fixtureOrigin).href, { waitUntil: 'domcontentloaded' })
     await tab.getByRole('button', { name: 'Download PDF · 13.7 MB' }).click()
     await tab.getByRole('link', { name: 'Request a new link' }).waitFor()
     assert.equal(r2Requests(), 1)
