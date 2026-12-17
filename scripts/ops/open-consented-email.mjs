@@ -5,10 +5,10 @@ let input = ''
 for await (const chunk of process.stdin) input += chunk
 const rows = JSON.parse(input)
 const key = await crypto.subtle.importKey('raw', Buffer.from(secret, 'hex'), 'AES-GCM', false, ['decrypt'])
-for (const { recipient_hash, email_encrypted, ...counts } of rows) {
+for (const { claim_id, email_encrypted, ...counts } of rows) {
   const [iv, ciphertext] = email_encrypted.split('.').map(value => Buffer.from(value, 'base64'))
   const plaintext = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv, additionalData: Buffer.from(recipient_hash) },
+    { name: 'AES-GCM', iv, additionalData: Buffer.from(claim_id) },
     key,
     ciphertext,
   )

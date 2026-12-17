@@ -2,10 +2,12 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { build } from 'esbuild'
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
+import { serveBrowserAssets, verifyBrowser } from './handbook-browser.mjs'
 
 const bundle = await build({
   entryPoints: ['worker/index.ts'], bundle: true, format: 'esm', write: false,
 })
+const inbox = new Map()
 let mailRequests = 0
 const miniflare = new Miniflare(convertV4MiniflareOptions({
   modules: true,
@@ -13,8 +15,10 @@ const miniflare = new Miniflare(convertV4MiniflareOptions({
   compatibilityDate: '2026-11-01',
   compatibilityFlags: ['nodejs_compat'],
   d1Databases: ['DB'],
+  serviceBindings: { ASSETS: serveBrowserAssets },
   bindings: {
     HANDBOOK_ENABLED: 'true', TURNSTILE_SECRET_KEY: 'test-captcha',
+    HANDBOOK_EMAIL_KEY: 'ef'.repeat(32),
     HANDBOOK_TOKEN_SECRET: 'test-token-secret-at-least-32-bytes',
     HANDBOOK_RESEND_API_KEY: 'test-mail-key', HANDBOOK_MAIL_FROM: 'books@example.test',
     HANDBOOK_R2_ACCOUNT_ID: 'a'.repeat(32), HANDBOOK_R2_BUCKET: 'fixture-bucket',
@@ -27,11 +31,12 @@ const miniflare = new Miniflare(convertV4MiniflareOptions({
     }
     assert.equal(url.hostname, 'api.resend.com')
     assert.ok(request.headers.has('Idempotency-Key'))
-    await request.arrayBuffer()
+    const message = await request.json()
     mailRequests += 1
     if (mailRequests === 1) {
       return new Response(null, { status: 307, headers: { Location: 'https://redirect.example.test/' } })
     }
+    inbox.set(message.to[0], message)
     return Response.json({ id: 'accepted-in-local-workerd' })
   },
 }))
@@ -59,6 +64,35 @@ try {
   assert.equal(mailRequests, 2)
   assert.equal(await db.prepare('SELECT COUNT(*) AS n FROM handbook_claims WHERE mail_accepted_at IS NOT NULL').first('n'), 1)
   console.log('PASS: workerd returned 503 on mail redirect without following it, then accepted the retry in D1')
+  if (process.env.HANDBOOK_SITE_CHECK || process.env.HANDBOOK_BROWSER_DRIVER) {
+    for (const [prefix, lang, share] of [['', 'zh-Hans', 'zh'], ['/en', 'en', 'en'], ['/zh-tw', 'zh-Hant', 'zhtw']]) {
+      const landing = await miniflare.dispatchFetch('https://foliarc.app' + prefix + '/agent-handbook')
+      assert.equal(landing.status, 200)
+      const html = await landing.text()
+      assert.ok(html.includes('<html lang="' + lang + '"'))
+      assert.ok(html.includes('/handbook/share-og-1200x630-' + share + '.png'))
+      assert.equal((html.match(/class="ch"/g) ?? []).length, 20)
+      const module = html.match(/<script\b[^>]*type="module"[^>]*src="([^"]+)"/)?.[1]
+      assert.ok(module)
+      const script = await miniflare.dispatchFetch('https://foliarc.app' + module)
+      assert.equal(script.status, 200)
+      assert.match(script.headers.get('content-type'), /javascript/)
+      assert.ok((await script.arrayBuffer()).byteLength > 1000)
+      const image = await miniflare.dispatchFetch('https://foliarc.app/handbook/p13.webp')
+      assert.equal(image.headers.get('content-type'), 'image/webp')
+      assert.ok((await image.arrayBuffer()).byteLength > 1000)
+      const redemption = await miniflare.dispatchFetch('https://foliarc.app' + prefix + '/handbook/redeem')
+      assert.equal(redemption.status, 200)
+      assert.equal(redemption.headers.get('referrer-policy'), 'no-referrer')
+      assert.match(redemption.headers.get('x-robots-tag'), /noindex/)
+      assert.doesNotMatch(redemption.headers.get('content-security-policy'), /cloudflareinsights/)
+      await redemption.body?.cancel()
+    }
+    console.log('PASS: workerd served the three prerendered routes, client modules, original-page image, share metadata and private headers')
+  }
+  if (process.env.HANDBOOK_BROWSER_DRIVER) {
+    await verifyBrowser(miniflare, email => inbox.get(email))
+  }
 } finally {
   await miniflare.dispose()
 }

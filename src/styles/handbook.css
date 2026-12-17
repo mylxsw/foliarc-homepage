@@ -137,12 +137,22 @@
   .part summary { list-style: none; }
   @media (max-width: 640px) {
     .lb-stage img { max-width: 100%; }
-    .fc-join .wl-form { display: grid; grid-template-columns: auto minmax(0, 1fr); height: auto; border-radius: 16px; padding: 10px 12px; }
-    .fc-join .wl-form input[type=email] { min-height: 36px; }
-    .fc-join .wl-form button { grid-column: 1 / -1; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 }
+}
+
+/* These rules override the shared form's single-row utilities on phones. */
+@media (max-width: 640px) {
+  .handbook-shell .fc-join .wl-form {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    height: auto;
+    border-radius: 16px;
+    padding: 10px 12px;
+  }
+  .handbook-shell .fc-join .wl-form input[type=email] { min-height: 36px; }
+  .handbook-shell .fc-join .wl-form button { grid-column: 1 / -1; }
 }

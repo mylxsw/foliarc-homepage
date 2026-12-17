@@ -196,6 +196,7 @@ assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events WHERE versio
 assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events WHERE object_type = 'ebook' AND version = '2026-12-8c5cf7b9'").get().n, 5)
 const consented = query('handbook-consented-claims', now - 100, now + 2)
 assert.equal(consented.length, 2)
+assert.ok(consented.every(row => !('recipient_hash' in row) && !('actor_id' in row)))
 const decrypted = spawnSync(process.execPath, [resolve('scripts/ops/open-consented-email.mjs')], {
   input: JSON.stringify(consented), env: { HANDBOOK_EMAIL_KEY: env.HANDBOOK_EMAIL_KEY }, encoding: 'utf8',
 })

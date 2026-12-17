@@ -1,5 +1,5 @@
 -- Restricted internal use. Bind inclusive/exclusive UTC interval (Unix seconds).
-SELECT c.recipient_hash, c.email_encrypted, MIN(e.clicked_at) AS first_click_utc,
+SELECT c.id AS claim_id, c.email_encrypted, MIN(e.clicked_at) AS first_click_utc,
        MAX(e.clicked_at) AS last_click_utc, COUNT(*) AS clicks
 FROM download_events e
 JOIN handbook_claims c ON c.id = e.consented_claim_id

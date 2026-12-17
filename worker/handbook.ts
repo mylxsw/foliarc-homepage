@@ -104,8 +104,9 @@ export async function handleHandbookClaim(request: Request, env: HandbookEnv) {
     const recipient = await mac(key, 'recipient:' + email)
     const now = Math.floor(Date.now() / 1000)
     const recent = now - RESEND_COOLDOWN
+    const claimId = crypto.randomUUID()
     const encrypted = body.emailLookupConsent === true
-      ? await sealClaimEmail(email, recipient, emailKey)
+      ? await sealClaimEmail(email, claimId, emailKey)
       : null
     // D1 executes the conditional insert and lookup atomically. A transient mail
     // failure can retry the same claim inside the cooldown using provider idempotency.
@@ -117,7 +118,7 @@ export async function handleHandbookClaim(request: Request, env: HandbookEnv) {
         INSERT INTO handbook_claims (id, recipient_hash, locale, source, created_at, email_encrypted)
         SELECT ?1, ?2, ?3, ?4, ?5, ?7
         WHERE NOT EXISTS (SELECT 1 FROM handbook_claims WHERE recipient_hash = ?2 AND created_at > ?6)
-      `).bind(crypto.randomUUID(), recipient, language, downloadSource(body.source), now, recent, encrypted),
+      `).bind(claimId, recipient, language, downloadSource(body.source), now, recent, encrypted),
       db.prepare(`
         UPDATE handbook_claims SET email_encrypted = NULL
         WHERE recipient_hash = ?1 AND created_at > ?2 AND ?3 = 0 AND email_encrypted IS NOT NULL
