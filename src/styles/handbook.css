@@ -70,7 +70,7 @@
 .round:hover { background: var(--color-paper-2); }
 .round:disabled { opacity: .35; cursor: default; }
 .round.ghost { background: transparent; box-shadow: none; color: #fff; }
-.strip { display: flex; gap: 24px; margin-top: 36px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 8px max(32px, calc((100vw - 1160px) / 2 + 32px)) 28px; scroll-padding-inline: max(32px, calc((100vw - 1160px) / 2 + 32px)); }
+.strip { display: flex; gap: 24px; box-sizing: border-box; width: min(100%, 1160px); margin: 36px auto 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 8px 32px 28px; scroll-padding-inline: 32px; }
 .strip::-webkit-scrollbar { display: none; }
 .pg { flex: none; width: 272px; scroll-snap-align: start; text-align: left; }
 .pg-img { border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--color-line), 0 18px 36px -22px rgb(0 0 0 / .3); transition: transform .3s var(--ease-out-soft), box-shadow .3s; cursor: zoom-in; }

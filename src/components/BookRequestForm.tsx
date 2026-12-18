@@ -4,7 +4,6 @@ import { isValidEmail, normalizeEmail } from '../../worker/email'
 import { handbookCopy } from '../lib/handbook'
 import { localize } from '../lib/pages'
 import { usePreferences } from '../lib/preferences'
-import { pagePath } from '../lib/routes'
 import { requestTurnstileToken } from '../lib/turnstile'
 import { useWaitlist, type WaitlistError } from '../lib/waitlist'
 
@@ -31,7 +30,6 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
   const claimEmail = normalizeEmail(email)
   const joined = (waitlist.status === 'joined' || waitlist.status === 'already_joined')
     && !!claimEmail && normalizeEmail(waitlist.email) === claimEmail
-  const [consent, setConsent] = useState(false)
   const [error, setError] = useState<keyof typeof claimErrors>()
   const [receipt, setReceipt] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -39,7 +37,6 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
   const challenge = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLInputElement>(null)
   const errorId = useId()
-  const noticeId = useId()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -65,7 +62,7 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: value, locale: language, turnstileToken: verification.token, company,
-          downloadNotice: true, emailLookupConsent: consent,
+          downloadNotice: true, emailLookupConsent: false,
           source: new URL(location.href).searchParams.get('utm_source'),
         }),
       })
@@ -104,7 +101,6 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
     if (waitlistInFlight.current) return
     setReceipt(false)
     setEmail('')
-    setConsent(false)
     setError(undefined)
     setWaitlistError(undefined)
     onReceiptEmailChange('')
@@ -144,7 +140,7 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
           <div className="wl-form flex h-14 items-center gap-1.5 rounded-full bg-card py-1.5 pr-1.5 pl-4">
             <Mail className="size-[18px] shrink-0 text-ink-3" aria-hidden />
             <input ref={field} id="handbook-email" name="email" type="email" autoComplete="email"
-              aria-label={copy('emailLabel')} aria-invalid={error === 'invalid_email'} aria-describedby={error ? noticeId + ' ' + errorId : noticeId}
+              aria-label={copy('emailLabel')} aria-invalid={error === 'invalid_email'} aria-describedby={error ? errorId : undefined}
               placeholder={copy('placeholder')} value={email} maxLength={254} disabled={busy}
               onChange={event => { setEmail(event.target.value); setError(undefined) }}
               className="h-full min-w-0 flex-1 px-1 text-base outline-none placeholder:text-ink-3" />
@@ -155,25 +151,6 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
           </div>
           <div ref={challenge} />
           {error && <p id={errorId} className="mt-2 text-sm text-critical" role="alert">{localize(language, claimErrors[error])}</p>}
-          <label className="mt-3 flex items-start gap-2 text-sm">
-            <input className="mt-0.5 size-4 shrink-0 accent-brand-fill" type="checkbox" checked={consent} disabled={busy}
-              onChange={event => setConsent(event.target.checked)} />
-            <span>{localize(language, [
-              '允许授权人员在 7 天内将本次领取的下载点击和邮箱关联（可选）',
-              'Allow authorized staff to link clicks from this request to my email for 7 days (optional)',
-              '允許授權人員在 7 天內把本次領取的下載點擊與信箱關聯（選填）',
-            ])}<small className="mt-0.5 block text-xs text-ink-2">{localize(language, [
-              '不勾选也可领取和下载。', 'You can still get the handbook without opting in.', '不勾選也可領取和下載。',
-            ])}</small></span>
-          </label>
-          <p id={noticeId} className="mt-2 text-[13px] text-ink-2">
-            {localize(language, [
-              '通过邮件服务商发放链接。领取记录保存邮箱的带密钥摘要 7 天，仅在你勾选时同期加密保留邮箱。下载点击保留 90 天。同一领取链接下的点击可归组，不跨新领取记录按邮箱归组。首发预约另行提交。',
-              'Our email provider delivers the link. We retain a keyed digest of your email for 7 days and keep the encrypted address for the same period only if you opt in. We keep click records for 90 days. We group clicks from the same claim link, with a separate group for each new claim, even for the same email. The waitlist is separate.',
-              '透過郵件服務商發放連結。領取紀錄保留信箱的帶金鑰摘要 7 天，只在你勾選時同期加密保留信箱。下載點擊保留 90 天。同一領取連結的點擊可歸組，不跨新領取紀錄按信箱歸組。首發預約另行送出。',
-            ])}{' '}
-            <a className="underline" href={pagePath('privacy', language)}>{copy('privacy')}</a>
-          </p>
         </form>
       )}
     </div>
