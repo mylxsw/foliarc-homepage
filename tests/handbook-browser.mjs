@@ -221,7 +221,7 @@ export async function verifyBrowser(miniflare, getCapturedMail, { closed = false
     const releaseWaitlist = holdWaitlist()
     try {
       await join.click()
-      const changeEmail = claim.getByRole('button', { name: 'Use another email' })
+      const changeEmail = claim.getByRole('button', { name: 'Change email' })
       await claim.getByRole('button', { name: 'Joining…' }).waitFor()
       assert.equal(await changeEmail.isDisabled(), true)
     } finally {
@@ -230,7 +230,7 @@ export async function verifyBrowser(miniflare, getCapturedMail, { closed = false
     await locked.waitFor()
     assert.equal(await join.count(), 0)
     assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM waitlist_signups WHERE email = 'browser@example.test'").first('n'), 1)
-    await claim.getByRole('button', { name: 'Use another email' }).click()
+    await claim.getByRole('button', { name: 'Change email' }).click()
     await tab.locator('#handbook-email').waitFor()
     assert.equal(await tab.locator('#handbook-email').inputValue(), '')
     assert.equal(await locked.count(), 0)

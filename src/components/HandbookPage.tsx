@@ -80,7 +80,7 @@ export function HandbookPage() {
           <p className="hero-lead lead">{text('lead')}</p>
           {available ? <BookRequestForm onReceiptEmailChange={setClaimedEmail} /> : (
             <div className="bf max-w-[480px] rounded-[18px] border border-line bg-card px-4 py-3.5 text-left text-sm text-ink-2" id="claim" role="status">
-              {localize(language, ['领书暂未开放，请稍后再试。', 'Handbook requests are currently unavailable.', '領書暫未開放，請稍後再試。'])}
+              {localize(language, ['手册领取暂未开放，请稍后再试。', 'Handbook requests are currently unavailable.', '手冊領取暫未開放，請稍後再試。'])}
             </div>
           )}
         </div>

@@ -103,9 +103,9 @@ export function HandbookRedeem() {
               </button>
             )}
             {(state === 'unavailable' || state === 'error') && <p role="alert">{localize(language, [
-              '请稍后重试。也可以重新打开邮件里的链接。',
-              'Try again later, or reopen the link in the email.',
-              '請稍後重試，也可以重新開啟郵件裡的連結。',
+              '请稍后重试，或重新打开邮件中的链接。',
+              'Please try again later, or reopen the link in the email.',
+              '請稍後重試，或重新開啟郵件中的連結。',
             ])}</p>}
           </div>
         </div>

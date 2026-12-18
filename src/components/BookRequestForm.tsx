@@ -14,7 +14,7 @@ const claimErrors = {
   captcha_failed: ['验证未通过，请重试。', 'Verification failed. Try again.', '驗證未通過，請再試一次。'],
   captcha_unavailable: ['暂时无法验证，请稍后再试。', 'Verification is temporarily unavailable.', '暫時無法驗證，請稍後再試。'],
   mail_unavailable: ['邮件暂时无法发出，请稍后重试。', 'Email is temporarily unavailable. Try again later.', '郵件暫時無法寄出，請稍後重試。'],
-  unavailable: ['领书暂未开放，请稍后再试。', 'Handbook requests are currently unavailable.', '領書暫未開放，請稍後再試。'],
+  unavailable: ['手册领取暂未开放，请稍后再试。', 'Handbook requests are currently unavailable.', '手冊領取暫未開放，請稍後再試。'],
   network_error: ['连接失败，请重试。', 'Couldn’t connect. Try again.', '連線失敗，請再試一次。'],
 } as const
 
@@ -116,15 +116,15 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
             <div>
               <b>{localize(language, ['请查收邮件', 'Check your inbox', '請查收郵件'])}</b>
               <p className="mt-1 text-sm text-ink-2">{localize(language, [
-                '链接从首次领取起 7 天内有效，可以反复打开和下载。未收到请检查垃圾邮件。',
-                'The link lasts 7 days from the original request, and you can open or download it again. Check spam if needed.',
-                '連結自首次領取起 7 天內有效，可以反覆打開和下載。未收到請查看垃圾郵件。',
+                '链接自领取起 7 日内可重复打开与下载。若未收到，请查看垃圾邮件。',
+                'This link stays open for 7 days from the request, and you can download again from it. If it does not arrive, check your spam folder.',
+                '連結自領取起 7 日內可重複打開與下載。若未收到，請查看垃圾郵件。',
               ])}</p>
             </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <button className="font-semibold text-brand-ink underline" type="button" onClick={changeEmail} disabled={waitlistBusy}>
-              {localize(language, ['换个邮箱', 'Use another email', '換個信箱'])}
+              {localize(language, ['更换邮箱', 'Change email', '更換信箱'])}
             </button>
             {joined ? <span className="font-semibold text-positive">$9.99 {t('已锁定')}</span> : (
               <button className="font-semibold text-brand-ink underline" type="button" onClick={joinWaitlist} disabled={waitlistBusy}>

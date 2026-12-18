@@ -50,7 +50,7 @@ export const handbookCopy = {
   meta: ['PDF · 88 页 · 简体中文', 'PDF · 88 pages · Simplified Chinese', 'PDF · 88 頁 · 簡體中文'],
   titleZh: ['工程实践手册', 'Engineering Handbook', '工程實踐手冊'],
   lead: ['20 个主题、5 个部分，从 Agent 模式、工具设计、运行框架、安全边界讲到大规模工程实践。', '20 topics in 5 parts, from agent patterns and tool design to harnesses, safety boundaries, and engineering at scale.', '20 個主題、5 個部分，從 Agent 模式、工具設計、運行框架、安全邊界講到大規模工程實踐。'],
-  placeholder: ['输入你的邮箱', 'Your email address', '輸入電子郵件地址'],
+  placeholder: ['邮箱地址', 'Email address', '電子郵件地址'],
   emailLabel: ['邮箱地址', 'Email address', '電子郵件地址'],
   cta: ['发送下载链接', 'Email me the PDF', '寄送下載連結'],
   sending: ['正在发送…', 'Sending…', '寄送中⋯'],
