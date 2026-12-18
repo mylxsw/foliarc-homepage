@@ -132,7 +132,7 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
               </button>
             )}
           </div>
-          <div ref={waitlistChallenge} />
+          <div ref={waitlistChallenge} className="turnstile-slot" />
           {waitlistError && <p className="mt-2 text-sm text-critical" role="alert">{t(waitlistError)}</p>}
         </>
       ) : (
@@ -149,7 +149,7 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
               {busy ? <LoaderCircle className="size-4 animate-spin" aria-label={copy('sending')} /> : copy('cta')}
             </button>
           </div>
-          <div ref={challenge} />
+          <div ref={challenge} className="turnstile-slot" />
           {error && <p id={errorId} className="mt-2 text-sm text-critical" role="alert">{localize(language, claimErrors[error])}</p>}
         </form>
       )}

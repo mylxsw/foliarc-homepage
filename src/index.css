@@ -173,6 +173,9 @@
       0 8px 24px -12px var(--waitlist-shadow, rgb(60 40 20 / 0.25));
     animation: shake 0.35s;
   }
+  .turnstile-slot:not(:empty) {
+    margin-top: 12px;
+  }
   .wl-ok {
     box-shadow:
       0 0 0 1px var(--waitlist-success-line, rgb(36 138 61 / 0.25)),

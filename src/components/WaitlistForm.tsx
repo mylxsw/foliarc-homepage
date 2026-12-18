@@ -110,7 +110,7 @@ export function WaitlistForm({ id, cta, className = '', receiptEmail }: Props) {
           {busy ? <LoaderCircle className="size-4 animate-spin" aria-label={t('正在预约…')} /> : (cta ?? t('预约 $9.99 首发价'))}
         </button>
       </form>
-      <div ref={challenge} className="flex justify-center" />
+      <div ref={challenge} className="turnstile-slot flex justify-center" />
       {error && (
         <p id={errorId} role="alert" className="mt-2 pl-5 text-left text-[13.5px] text-critical">
           {t(error)}
