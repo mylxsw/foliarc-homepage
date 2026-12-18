@@ -20,7 +20,7 @@ const lastModified = {
   'what-is-foliarc': '2026-12-14',
   about: '2026-12-03',
   privacy: '2026-12-17',
-  'agent-handbook': '2026-12-17',
+  'agent-handbook': '2026-12-18',
   terms: '2026-12-03',
 }
 
@@ -67,7 +67,29 @@ function graph({ page, language }: Route, description: string) {
       },
     },
   }
-  const nodes: object[] = [organization, site, application]
+  const nodes: object[] = page === 'agent-handbook' ? [organization, site] : [organization, site, application]
+  if (page === 'agent-handbook') {
+    const canonical = ORIGIN + pagePath(page, language)
+    nodes.push({
+      '@type': 'BreadcrumbList',
+      '@id': canonical + '#breadcrumb',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Foliarc', item: localizedHome },
+        { '@type': 'ListItem', position: 2, name: localize(language, pageCopy[page].title), item: canonical },
+      ],
+    }, {
+      '@type': 'Book',
+      '@id': canonical + '#book',
+      name: localize(language, pageCopy[page].title),
+      inLanguage: 'zh-Hans',
+      numberOfPages: 88,
+      url: canonical,
+      image: ORIGIN + '/handbook/share-og-1200x630-' + ({ 'zh-CN': 'zh', en: 'en', 'zh-TW': 'zhtw' } as const)[language] + '.png',
+      description,
+      isPartOf: { '@id': site['@id'] },
+      publisher: { '@id': organization['@id'] },
+    })
+  }
   if (page === 'home' || page === 'faq') {
     nodes.push({
       '@type': 'FAQPage',
@@ -122,7 +144,7 @@ function renderHead(route: Route) {
     meta('name', 'twitter:title', title),
     meta('name', 'twitter:description', description),
     meta('name', 'twitter:image', shareImage),
-    ...(page === 'agent-handbook' ? [] : [`<script type="application/ld+json">${graph(route, description)}</script>`]),
+    `<script type="application/ld+json">${graph(route, description)}</script>`,
   ].join('\n    ')
 }
 
