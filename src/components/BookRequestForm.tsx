@@ -116,9 +116,9 @@ export function BookRequestForm({ onReceiptEmailChange }: { onReceiptEmailChange
             <div>
               <b>{localize(language, ['请查收邮件', 'Check your inbox', '請查收郵件'])}</b>
               <p className="mt-1 text-sm text-ink-2">{localize(language, [
-                '链接从首次领取起 24 小时内有效。未收到请检查垃圾邮件。10 分钟内用同一邮箱再次领取会沿用原邮件和语言。',
-                'The link lasts 24 hours from the original request. Check spam if needed. Requests within ten minutes reuse the original email and language.',
-                '連結自首次領取起 24 小時內有效。未收到請查看垃圾郵件。10 分鐘內再次領取會沿用原郵件和語言。',
+                '链接从首次领取起 7 天内有效，可以反复打开和下载。未收到请检查垃圾邮件。',
+                'The link lasts 7 days from the original request, and you can open or download it again. Check spam if needed.',
+                '連結自首次領取起 7 天內有效，可以反覆打開和下載。未收到請查看垃圾郵件。',
               ])}</p>
             </div>
           </div>

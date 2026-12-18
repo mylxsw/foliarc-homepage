@@ -5,6 +5,27 @@ import { usePreferences } from '../lib/preferences'
 import { localize } from '../lib/pages'
 import { pagePath } from '../lib/routes'
 
+const REDEEM_TOKEN = /^[0-9a-f-]{36}\.[0-9a-f]{64}$/
+const REDEEM_STORAGE = 'foliarc.handbook.redeem'
+
+function storedRedeemToken() {
+  try {
+    const value = sessionStorage.getItem(REDEEM_STORAGE) ?? ''
+    return REDEEM_TOKEN.test(value) ? value : ''
+  } catch {
+    return ''
+  }
+}
+
+function rememberRedeemToken(value: string) {
+  try {
+    if (value) sessionStorage.setItem(REDEEM_STORAGE, value)
+    else sessionStorage.removeItem(REDEEM_STORAGE)
+  } catch {
+    // A private window can still use the token for this page load.
+  }
+}
+
 export function HandbookRedeem() {
   const { language } = usePreferences()
   const token = useRef<string | undefined>(undefined)
@@ -14,7 +35,10 @@ export function HandbookRedeem() {
   const landing = pagePath('agent-handbook', language)
   useEffect(() => {
     if (token.current === undefined) {
-      token.current = location.hash.slice(1)
+      const fromHash = location.hash.startsWith('#') ? location.hash.slice(1) : ''
+      const value = REDEEM_TOKEN.test(fromHash) ? fromHash : storedRedeemToken()
+      token.current = value
+      if (value) rememberRedeemToken(value)
       if (location.hash || location.search) history.replaceState(null, '', location.pathname)
     }
     setState(token.current ? 'ready' : 'expired')
@@ -32,6 +56,7 @@ export function HandbookRedeem() {
       })
       if (response.status === 410) {
         token.current = ''
+        rememberRedeemToken('')
         setState('expired')
         return
       }

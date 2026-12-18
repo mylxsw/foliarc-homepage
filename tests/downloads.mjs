@@ -98,7 +98,7 @@ const userOne = { email: 'first@example.test', turnstileToken: 'valid', download
 const userTwo = { ...userOne, email: 'second@example.test', emailLookupConsent: false, locale: 'zh-TW' }
 const redeem = email => {
   const mail = [...capture.values()].filter(item => item.to[0] === email).at(-1)
-  return new URL(mail.text.split('\n\n').at(-1))
+  return new URL(mail.text.match(/https:\/\/\S+\/handbook\/redeem#\S+/)[0])
 }
 assert.equal((await perform(claimPath, userOne, undefined, { ...env, HANDBOOK_ENABLED: undefined })).status, 503)
 assert.equal((await perform(claimPath, { ...userOne, downloadNotice: false })).status, 400)
@@ -165,7 +165,7 @@ assert.equal((await post(first)).status, 303)
 assert.equal((await post(first, 'bad-id')).status, 303)
 assert.equal((await post(redeem(userTwo.email), randomUUID())).status, 303)
 assert.equal((await perform(downloadPath, { token: 'invalid' })).status, 410)
-sql.exec('UPDATE handbook_claims SET created_at = unixepoch() - 86400')
+sql.exec('UPDATE handbook_claims SET created_at = unixepoch() - 7 * 86400 - 60')
 assert.equal((await post(first, randomUUID())).status, 410)
 assert.equal((await perform(claimPath, userOne, '192.0.2.4')).status, 202)
 assert.equal((await post(redeem(userOne.email), randomUUID())).status, 303)
@@ -210,7 +210,7 @@ assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events WHERE versio
 assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events WHERE version = '1.2.3'").get().n, 4)
 assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM download_events WHERE object_type = 'ebook' AND version = '2026-12-8c5cf7b9'").get().n, 5)
 const consented = query('handbook-consented-claims', now - 100, now + 2)
-assert.equal(consented.length, 2)
+assert.equal(consented.length, 1)
 assert.ok(consented.every(row => !('recipient_hash' in row) && !('actor_id' in row)))
 const decrypted = spawnSync(process.execPath, [resolve('scripts/ops/open-consented-email.mjs')], {
   input: JSON.stringify(consented), env: { HANDBOOK_EMAIL_KEY: env.HANDBOOK_EMAIL_KEY }, encoding: 'utf8',

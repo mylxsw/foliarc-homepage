@@ -6,21 +6,21 @@ const copy = {
     title: 'Anthropic AI Agent 工程实践手册',
     intro: '完整的中文手册已经准备好。点下面的按钮就能下载。',
     button: '下载手册',
-    note: '这个链接 24 小时内可以打开。过期后回到官网，用原来的邮箱再领一次即可。',
+    note: '这个链接 7 天内可以反复打开和下载。过期后回到官网，用原来的邮箱再领一次即可。',
   },
   'zh-TW': {
     subject: '你的手冊可以下載了',
     title: 'Anthropic AI Agent 工程實踐手冊',
     intro: '完整的中文手冊已經準備好。點下面的按鈕就能下載。',
     button: '下載手冊',
-    note: '這個連結 24 小時內可以打開。過期後回到官網，用原來的信箱再領一次即可。',
+    note: '這個連結 7 天內可以反覆打開和下載。過期後回到官網，用原來的信箱再領一次即可。',
   },
   en: {
     subject: 'Your handbook is ready',
     title: 'Anthropic AI Agent Engineering Handbook',
     intro: 'The full handbook, in Chinese, is ready. Use the button below to download it.',
     button: 'Download the handbook',
-    note: 'This link stays open for 24 hours. After that, go back to the site and request it again with the same email.',
+    note: 'This link stays open for 7 days, and you can download again from it. After that, go back to the site and request it again with the same email.',
   },
 } satisfies Record<Language, { subject: string, title: string, intro: string, button: string, note: string }>
 

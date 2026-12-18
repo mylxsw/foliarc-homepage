@@ -21,7 +21,7 @@ export interface HandbookEnv {
   HANDBOOK_MAIL_FROM?: string
 }
 
-const CLAIM_SECONDS = 24 * 3600
+const CLAIM_SECONDS = 7 * 24 * 3600
 const RESEND_COOLDOWN = 600
 const DOWNLOAD_SECONDS = 120
 const BOOK_ID = 'anthropic-ai-agent-engineering-handbook-zh'
