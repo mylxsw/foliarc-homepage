@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "db:migrate:local": "wrangler d1 migrations apply foliarc-waitlist --local",
     "db:migrate:remote": "wrangler d1 migrations apply foliarc-waitlist --remote",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build && wrangler deploy --keep-vars",
     "cf-typegen": "wrangler types",
     "prerender": "vite build --config scripts/vite.prerender.config.ts && node dist/prerender/prerender.js",
     "sitemap": "vite build && npm run prerender -- --write-sitemap"

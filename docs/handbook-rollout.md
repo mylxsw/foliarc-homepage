@@ -1,6 +1,6 @@
 # Handbook rollout
 
-The feature is disabled unless the Worker has `HANDBOOK_ENABLED=true`. The public landing pages are mounted under the existing language prefixes at /agent-handbook. Keep fulfillment disabled until the sender and private object are verified in the approved environment. The current application download registry is empty.
+The feature is disabled unless the Worker has `HANDBOOK_ENABLED=true`. Production also keeps `HANDBOOK_MAIL_FROM`, `HANDBOOK_R2_ACCOUNT_ID`, and `HANDBOOK_R2_BUCKET` as Worker vars outside this file. Deploy with `npm run deploy`, which passes `--keep-vars`, so a later upload does not delete them. The public landing pages are mounted under the existing language prefixes at /agent-handbook. Keep fulfillment disabled until the sender and private object are verified in the approved environment. The current application download registry is empty.
 
 ## Worker setup
 
