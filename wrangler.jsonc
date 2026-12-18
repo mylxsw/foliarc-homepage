@@ -9,7 +9,8 @@
   "observability": { "enabled": true },
   "vars": {
     "APPRISE_URL": "https://apprise.fallout.in/notify/apprise",
-    "APPRISE_TAG": "event"
+    "APPRISE_TAG": "event",
+    "HANDBOOK_ENABLED": "true"
   },
   // The Worker selects prerendered HTML and sets cache and security headers.
   "assets": {
