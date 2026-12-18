@@ -227,9 +227,9 @@ export const pageCopy: Record<Route['page'], PageCopy> = {
     label: ['Agent 工程手册', 'Agent handbook', 'Agent 工程手冊'],
     title: ['Anthropic AI Agent 工程实践手册', 'Anthropic AI Agent Engineering Handbook', 'Anthropic AI Agent 工程實踐手冊'],
     description: [
-      '浏览这本 88 页简体中文手册的完整目录和精选原页。由 mylxsw 独立整理，涵盖 20 个 Agent 工程主题。',
-      'Browse the complete contents and selected pages from an independent, 88-page Simplified Chinese handbook covering 20 AI agent engineering topics.',
-      '瀏覽這本 88 頁簡體中文手冊的完整目錄和精選原頁。由 mylxsw 獨立編整，涵蓋 20 個 Agent 工程主題。',
+      '浏览这本 88 页简体中文手册的完整目录和精选原页，涵盖 20 个 Agent 工程主题。',
+      'Browse the complete contents and selected pages from this 88-page Simplified Chinese handbook covering 20 AI agent engineering topics.',
+      '瀏覽這本 88 頁簡體中文手冊的完整目錄和精選原頁，涵蓋 20 個 Agent 工程主題。',
     ],
     sections: [],
   },

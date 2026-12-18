@@ -42,7 +42,6 @@ export const book = {
     { page: 22, ch: '04', cap: ['检索失败率从 5.7% 降到 1.9%', 'Retrieval failures drop from 5.7% to 1.9%', '檢索失敗率從 5.7% 降到 1.9%'] },
     { page: 43, ch: '10', cap: ['Planner、Generator、Evaluator 三 Agent 架构', 'The planner, generator, and evaluator architecture', 'Planner、Generator、Evaluator 三 Agent 架構'] },
     { page: 81, ch: '19', cap: ['迁移 Rust 时的三层验证循环', 'Three verification loops behind the Rust migration', '遷移 Rust 時的三層驗證循環'] },
-    { page: 88, ch: null, cap: ['原书末页的 Foliarc 介绍', 'Foliarc introduction on the final page', '原書末頁的 Foliarc 介紹'] },
   ],
 } as const
 
@@ -55,7 +54,6 @@ export const handbookCopy = {
   emailLabel: ['邮箱地址', 'Email address', '電子郵件地址'],
   cta: ['发送下载链接', 'Email me the PDF', '寄送下載連結'],
   sending: ['正在发送…', 'Sending…', '寄送中⋯'],
-  privacy: ['隐私政策', 'Privacy', '隱私權政策'],
   tocTitle: ['目录', 'Contents', '目錄'],
   tocNote: ['', 'Titles translated for you. The book itself is in Simplified Chinese.', ''],
   rec: ['入门推荐', 'Start here', '入門推薦'],
@@ -72,7 +70,5 @@ export const handbookCopy = {
   fcTitle: ['读完之后，用 Foliarc 把它变成自己的', 'Read it, then make it yours in Foliarc', '讀完之後，用 Foliarc 把它變成自己的'],
   fcMore: ['了解 Foliarc →', 'Learn about Foliarc →', '了解 Foliarc →'],
   priceSub: ['上线前预约，锁定首发价 · 含 1 年更新', 'Join before launch to lock in the price · 1 year of updates', '推出前預約，鎖定首發價 · 含一年更新'],
-  curator: ['整理者 mylxsw', 'Curated by mylxsw', '整理者 mylxsw'],
-  followX: ['在 X 关注 @mylxsw', 'Follow @mylxsw on X', '在 X 追蹤 @mylxsw'],
   dlBtn: ['下载 PDF · 13.7 MB', 'Download PDF · 13.7 MB', '下載 PDF · 13.7 MB'],
 } as const

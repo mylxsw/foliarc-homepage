@@ -147,10 +147,6 @@ export function HandbookPage() {
             <h2 className="h2 fc-title" id="foliarc-title">{text('fcTitle')}</h2>
             <p className="lead">{localize(language, productDefinition)}</p>
             <a className="text-link" href={pagePath('what-is-foliarc', language)}>{text('fcMore')}</a>
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-2">
-              <span>{text('curator')}</span>
-              <a className="font-semibold text-brand-ink" href="https://x.com/mylxsw" target="_blank" rel="noopener noreferrer">{text('followX')}</a>
-            </div>
           </div>
           <div className="fc-join">
             <div className="price"><span className="price-big"><sup>$</sup>9.99</span><s>$19.99</s></div>
@@ -158,11 +154,6 @@ export function HandbookPage() {
             <WaitlistForm className="mt-6" key={claimedEmail} receiptEmail={claimedEmail} />
           </div>
         </div>
-        <p className="disclaimer">{localize(language, [
-          '由 mylxsw 独立整理，非 Anthropic 官方出版。截图取自手册原页。',
-          'Compiled independently by mylxsw. This is not an official Anthropic publication. Screenshots come from the handbook.',
-          '由 mylxsw 獨立編整，非 Anthropic 官方出版。截圖取自手冊原頁。',
-        ])}{' '}<a className="underline" href="https://www.anthropic.com/engineering">Anthropic Engineering</a></p>
       </section>
       <dialog ref={lightbox} className="lightbox" aria-labelledby="lightbox-caption"
         onClose={() => { setActive(null); opener.current?.focus() }}
