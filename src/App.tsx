@@ -41,12 +41,14 @@ function HomePage() {
 export default function App({ route }: { route: Route }) {
   return (
     <PreferencesProvider language={route.language}>
-      <Navbar page={route.page} />
-      {route.page === 'home' ? <HomePage />
-        : route.page === 'agent-handbook' ? <WaitlistProvider><HandbookPage /></WaitlistProvider>
-        : route.page === 'handbook-redeem' ? <HandbookRedeem />
-        : <EntityPage {...route} />}
-      <Footer page={route.page} />
+      <div className={route.page === 'handbook-redeem' ? 'redeem-frame' : undefined}>
+        <Navbar page={route.page} />
+        {route.page === 'home' ? <HomePage />
+          : route.page === 'agent-handbook' ? <WaitlistProvider><HandbookPage /></WaitlistProvider>
+          : route.page === 'handbook-redeem' ? <HandbookRedeem />
+          : <EntityPage {...route} />}
+        <Footer page={route.page} />
+      </div>
     </PreferencesProvider>
   )
 }

@@ -78,11 +78,10 @@ export function HandbookRedeem() {
               </button>
             )}
             {(state === 'unavailable' || state === 'error') && <p role="alert">{localize(language, [
-              '请稍后重试。链接有效期内，也可以重新打开邮件链接。',
-              'Try again later. You can also reopen the email link while it is valid.',
-              '請稍後重試。連結有效期內，也可以重新開啟郵件連結。',
+              '请稍后重试。也可以重新打开邮件里的链接。',
+              'Try again later, or reopen the link in the email.',
+              '請稍後重試，也可以重新開啟郵件裡的連結。',
             ])}</p>}
-            <p className="meta">{localize(language, ['领取链接有效期为 24 小时。转发链接会沿用原领取记录。', 'The email link is valid for 24 hours. Forwarded links remain associated with the original claim.', '領取連結有效期為 24 小時。轉寄會沿用原領取紀錄。'])}</p>
           </div>
         </div>
         <div className="dl-foliarc flex flex-wrap justify-between gap-4 rounded-2xl bg-card p-6">
